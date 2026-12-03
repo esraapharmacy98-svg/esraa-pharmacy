@@ -1,0 +1,19 @@
+{
+  "name": "صيدلية د. إسراء سعيد السيد",
+  "short_name": "صيدلية د. إسراء",
+  "description": "ابحث عن الأدوية والأسعار والبدائل المتاحة واطلب مباشرة من صيدلية د. إسراء سعيد السيد — شعشاع، أشمون",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2f7fb",
+  "theme_color": "#123f6d",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
