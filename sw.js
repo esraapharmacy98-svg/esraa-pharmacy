@@ -1,5 +1,5 @@
 /* Service Worker v2.12 — Network-First for catalog.json & status.json, Stale-While-Revalidate for UI */
-const CACHE_NAME = 'esraa-pharmacy-v2-12';
+const CACHE_NAME = 'esraa-pharmacy-v2-12-1';
 const STATIC_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
