@@ -1,5 +1,5 @@
-/* Service Worker for صيدلية د. إسراء سعيد السيد — Network-First for catalog.json, Cache-Fallback for offline resilience */
-const CACHE_NAME = 'esraa-pharmacy-v1';
+/* Service Worker v2.12 — Network-First for catalog.json & status.json, Stale-While-Revalidate for UI */
+const CACHE_NAME = 'esraa-pharmacy-v2-12';
 const STATIC_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -22,8 +22,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Network-First for catalog.json so prices & stock are ALWAYS up-to-date when online
-  if (url.pathname.endsWith('/catalog.json') || url.pathname.endsWith('catalog.json')) {
+  // Always fetch fresh status.json and catalog.json first!
+  if (url.pathname.endsWith('status.json')) {
+    event.respondWith(fetch(event.request).catch(() => caches.match('./status.json')));
+    return;
+  }
+  if (url.pathname.endsWith('catalog.json')) {
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
@@ -36,19 +40,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for UI assets
+  // Network-First for HTML/CSS/JS so design updates appear immediately, Cache-Fallback when offline
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const net = fetch(event.request)
-        .then((resp) => {
-          if (resp.ok) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || net;
-    })
+    fetch(event.request)
+      .then((resp) => {
+        if (resp.ok) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
