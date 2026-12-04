@@ -217,8 +217,26 @@
   }
 
   async function fetchLiveStatus() {
+    const bust = Date.now();
+    // 1. Instant GitHub raw API (updates within 1-2 seconds of Telegram bot reply, zero Pages build delay!)
     try {
-      const resp = await fetch(`./status.json?t=${Math.floor(Date.now() / 30000)}`, { cache: 'no-store' });
+      const resp = await fetch(
+        `https://api.github.com/repos/esraapharmacy98-svg/esraa-pharmacy/contents/status.json?ref=main&_=${bust}`,
+        {
+          headers: { Accept: 'application/vnd.github.raw' },
+          cache: 'no-store',
+        }
+      );
+      if (resp.ok) {
+        statusData = await resp.json();
+        updateLiveStatus();
+        return;
+      }
+    } catch (_) {}
+
+    // 2. Fallback to local Pages status.json
+    try {
+      const resp = await fetch(`./status.json?t=${bust}`, { cache: 'no-store' });
       if (resp.ok) statusData = await resp.json();
     } catch (_) {}
     updateLiveStatus();
