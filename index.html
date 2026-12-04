@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>صيدلية د. إسراء سعيد السيد — ابحث واطلب أونلاين</title>
-  <meta name="description" content="صيدلية د. إسراء سعيد السيد — شعشاع، أشمون، المنوفية. ابحث عن الدواء والأسعار والبدائل المتاحة واطلب مباشرة على واتساب. يومياً من 9 صباحاً لـ 3 الفجر." />
+  <meta name="description" content="صيدلية د. إسراء سعيد السيد — شعشاع، أشمون، المنوفية. ابحث عن الأدوية ومستحضرات العناية والبدائل المتاحة واطلب مباشرة على واتساب." />
   <meta name="theme-color" content="#123f6d" />
 
   <!-- OpenGraph / WhatsApp & Facebook Share Card -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_EG" />
   <meta property="og:title" content="صيدلية د. إسراء سعيد السيد" />
-  <meta property="og:description" content="ابحث عن الأصناف والأسعار المتوفرة في الصيدلية واطلب توصيل أو استلام مباشرة على واتساب — شعشاع، أشمون، المنوفية." />
+  <meta property="og:description" content="ابحث عن الأصناف والأسعار والبدائل المتوفرة واطلب توصيل أو استلام مباشرة على واتساب — شعشاع، أشمون، المنوفية." />
   <meta property="og:image" content="og-banner.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="og-banner.jpg" />
@@ -26,10 +26,36 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Sticky Top App Bar (Always Accessible Cart Preview + Back Navigation) -->
+  <nav class="ph-topbar" id="topBar">
+    <div class="ph-topbar-inner">
+      <div class="ph-topbar-right">
+        <button type="button" class="ph-back-btn hidden" id="btnTopBack" aria-label="رجوع للرئيسية">
+          → رجوع
+        </button>
+        <a href="#home" class="ph-mini-brand" id="btnTopHome">
+          <img src="logo.png" alt="لوجو" width="34" height="34" />
+          <div class="ph-mini-brand-txt">
+            <span class="ph-mini-title" id="topBarTitle">صيدلية د. إسراء سعيد</span>
+            <span class="ph-mini-sub" id="topBarSub">شعشاع — أشمون</span>
+          </div>
+        </a>
+      </div>
+
+      <button type="button" class="ph-top-cart-btn" id="btnTopCart" aria-label="معاينة السلة">
+        <span class="ph-top-cart-ic">🛒</span>
+        <span class="ph-top-cart-txt" id="topCartLabel">السلة</span>
+        <span class="ph-top-cart-badge hidden" id="topCartBadge">0</span>
+      </button>
+    </div>
+  </nav>
+
   <div class="ph-shell">
-    <main class="ph-card ph-root">
-      <!-- Header -->
-      <header class="ph-head">
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <main id="viewHome" class="ph-view">
+      <!-- Modern Hero Card -->
+      <header class="ph-hero">
+        <div class="ph-hero-glow"></div>
         <img class="ph-logo" src="logo.png" alt="لوجو صيدلية د. إسراء سعيد السيد" width="96" height="96" />
         <h1 class="ph-title">صيدلية د. إسراء سعيد السيد</h1>
         <p class="ph-verse">
@@ -37,51 +63,54 @@
           <span class="ph-verse-text">وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ</span>
           <span class="ph-verse-line"></span>
         </p>
-        <p class="ph-sub">
-          شعشاع - أشمون - المنوفية <span class="ph-sep">•</span> يوميا من 9 الصبح لـ 3 الفجر
-        </p>
-        <div class="ph-live-status" id="liveStatusPill" aria-live="polite"></div>
+        <p class="ph-sub">شعشاع - أشمون - المنوفية <span class="ph-sep">•</span> يومياً من 8 صباحاً</p>
+
+        <div class="ph-live-status open" id="liveStatusPill" aria-live="polite">
+          ⏳ جاري التحقق من حالة العمل...
+        </div>
 
         <div class="ph-actions">
-          <a class="ph-pill" href="tel:+201100958082">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <a class="ph-pill ph-pill-call" href="tel:+201100958082">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
             اتصل <bdi>01100958082</bdi>
           </a>
           <a class="ph-pill" href="https://wa.me/201100958082" target="_blank" rel="noreferrer">
-            <span class="ph-ic-wa"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span>
+            <span class="ph-ic-wa"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span>
             واتساب
           </a>
+          <a class="ph-pill" href="https://www.google.com/maps/place/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D8%AF%2F%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1+%D8%B3%D8%B9%D9%8A%D8%AF+%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%E2%80%AD/@30.2291152,31.0631209,17z/data=!3m1!4b1!4m6!3m5!1s0x14586700473ccd63:0x7d9b60bb19c979f5!8m2!3d30.2291152!4d31.0631209!16s%2Fg%2F11z9bjv3nx" target="_blank" rel="noreferrer">
+            <span class="ph-ic-map">📍</span>الاتجاهات
+          </a>
           <a class="ph-pill" href="https://www.facebook.com/profile.php?id=61585572316496" target="_blank" rel="noreferrer">
-            <span class="ph-ic-fb"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span>
+            <span class="ph-ic-fb"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span>
             فيسبوك
           </a>
           <a class="ph-pill" href="https://www.youtube.com/@EsraaPharmacy-q1f6o" target="_blank" rel="noreferrer">
-            <span class="ph-ic-yt"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+            <span class="ph-ic-yt"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
             يوتيوب
-          </a>
-          <a class="ph-pill" href="https://www.google.com/maps/place/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D8%AF%2F%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1+%D8%B3%D8%B9%D9%8A%D8%AF+%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%E2%80%AD/@30.2291152,31.0631209,17z/data=!3m1!4b1!4m6!3m5!1s0x14586700473ccd63:0x7d9b60bb19c979f5!8m2!3d30.2291152!4d31.0631209!16s%2Fg%2F11z9bjv3nx" target="_blank" rel="noreferrer">
-            <span class="ph-ic-map"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z"/></svg></span>
-            الاتجاهات
           </a>
         </div>
       </header>
 
-      <!-- Stale Catalog Warning (auto-shown if pharmacy PC was offline > 24h) -->
+      <!-- Stale / Cart Notices -->
       <div class="ph-stale-banner hidden" id="staleBanner" role="status"></div>
-
-      <!-- Cart Revalidation Notice (if saved cart item changed price/stock) -->
       <div class="ph-toast-banner hidden" id="cartNoticeBanner" role="status"></div>
 
-      <!-- Search & Order Section -->
-      <section class="ph-sec">
-        <div class="ph-sec-head">
-          <h2 class="ph-h2">ابحث واطلب</h2>
-          <a class="ph-rx-btn" id="btnSendRx" href="https://wa.me/201100958082?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%B9%D8%A7%D9%8A%D8%A7%20%D8%B5%D9%88%D8%B1%D8%A9%20%D8%B1%D9%88%D8%B4%D8%AA%D8%A9%20%D9%88%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D9%81%D8%B1%20%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1." target="_blank" rel="noreferrer">
-            📸 ابعت صورة الروشتة
-          </a>
+      <!-- Elevated Smart Search Card -->
+      <section class="ph-card ph-search-card">
+        <div class="ph-search-head">
+          <div>
+            <h2 class="ph-h2">ابحث عن دواءك واطلبه بسهولة</h2>
+            <p class="ph-sub-sm" id="homeSearchSubtitle">جاري تحميل قائمة الأصناف...</p>
+          </div>
+          <label class="ph-avail-switch">
+            <input type="checkbox" id="chkHomeAvailOnly" />
+            <span>المتوفر فقط</span>
+          </label>
         </div>
 
         <div class="ph-search-wrap">
+          <span class="ph-search-ic" aria-hidden="true">🔍</span>
           <input
             id="searchInput"
             class="ph-search"
@@ -93,69 +122,185 @@
           <button type="button" id="btnClearSearch" class="ph-search-clear hidden" aria-label="مسح البحث">✕</button>
         </div>
 
-        <!-- Category Quick Chips -->
-        <div class="ph-chips" id="categoryChips" role="tablist" aria-label="أقسام الصيدلية">
-          <button type="button" class="ph-chip active" data-cat="all">الكل</button>
-          <button type="button" class="ph-chip" data-cat="med">💊 أدوية</button>
-          <button type="button" class="ph-chip" data-cat="care">🧴 عناية وبشرة وشعر</button>
-          <button type="button" class="ph-chip" data-cat="baby">👶 أطفال وألبان</button>
-          <button type="button" class="ph-chip" data-cat="sup">🩹 مستلزمات</button>
-          <button type="button" class="ph-chip ph-chip-avail" id="btnAvailOnly" aria-pressed="false">✅ المتوفر فقط</button>
-        </div>
-
-        <p class="ph-count" id="resultsMeta">جاري تحميل قائمة أصناف الصيدلية...</p>
-        <div class="ph-results" id="resultsContainer"></div>
-      </section>
-
-      <!-- Request Unavailable Item Section -->
-      <section class="ph-sec">
-        <h2 class="ph-h2">مش لاقي اللي بتدور عليه؟</h2>
-        <p class="ph-note">لو صنف مش متوفر عندنا دلوقتي، ابعت طلب وهنجهزهولك أو نرشحلك البديل المناسب بإشراف الصيدلي.</p>
-        <div class="ph-panel">
-          <p class="ph-panel-title">طلبات الأصناف مش المتوفرة</p>
-          <p>ابعت طلبك على الواتساب، والعربون بيتحدد على حسب قيمة الصنف لما نرد عليك. الدفع انستاباي على <bdi>01277887384</bdi> أو محفظة على <bdi>01159475472</bdi>، وابعت صورة التحويل على الواتساب. لو عندك صورة للمنتج ابعتها مع الطلب، بتسهل علينا نوفرهولك أسرع.</p>
-        </div>
-        <button type="button" class="ph-btn" id="btnOpenRequest">اطلب صنف مش متوفر</button>
-      </section>
-
-      <!-- Pharmacy Info Section -->
-      <section class="ph-sec">
-        <h2 class="ph-h2">الصيدلية</h2>
-        <div class="ph-info">
-          <p>مواعيد العمل: يوميا من 9 صباحا لـ 3 الفجر.</p>
-          <p>التليفون وواتساب: <bdi>01100958082</bdi></p>
-          <p>العنوان: شعشاع - أشمون - المنوفية.</p>
-          <div class="ph-social">
-            <a class="ph-soc" href="https://www.google.com/maps/place/%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9+%D8%AF%2F%D8%A5%D8%B3%D8%B1%D8%A7%D8%A1+%D8%B3%D8%B9%D9%8A%D8%AF+%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%E2%80%AD/@30.2291152,31.0631209,17z/data=!3m1!4b1!4m6!3m5!1s0x14586700473ccd63:0x7d9b60bb19c979f5!8m2!3d30.2291152!4d31.0631209!16s%2Fg%2F11z9bjv3nx" target="_blank" rel="noreferrer">📍 الاتجاهات</a>
-            <a class="ph-soc" href="https://wa.me/201100958082" target="_blank" rel="noreferrer">💬 واتساب</a>
-            <a class="ph-soc" href="https://www.facebook.com/profile.php?id=61585572316496" target="_blank" rel="noreferrer">📘 صفحتنا على فيسبوك</a>
-            <a class="ph-soc" href="https://www.youtube.com/@EsraaPharmacy-q1f6o" target="_blank" rel="noreferrer">▶️ قناتنا على يوتيوب</a>
+        <!-- Prescription Quick Card -->
+        <a class="ph-rx-card" href="https://wa.me/201100958082?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%B9%D8%A7%D9%8A%D8%A7%20%D8%B5%D9%88%D8%B1%D8%A9%20%D8%B1%D9%88%D8%B4%D8%AA%D8%A9%20%D9%88%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A7%D9%84%D9%85%D8%AA%D9%88%D9%81%D8%B1%20%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1." target="_blank" rel="noreferrer">
+          <span class="ph-rx-ic">📸</span>
+          <div class="ph-rx-txt">
+            <strong>معاك روشتة ومش عارف تقرأ خط الدكتور؟</strong>
+            <span>ابعت صورتها على واتساب وهنجهزهالك فوراً ونبلغك بالأسعار</span>
           </div>
-          <button type="button" class="ph-btn ph-btn-ghost ph-install-btn hidden" id="btnInstallPwa">
-            📲 تثبيت صفحة الصيدلية كتطبيق على الموبايل
+          <span class="ph-rx-arrow">ابعت ←</span>
+        </a>
+
+        <!-- Live Search Results (shown when user types) -->
+        <div id="homeResultsSection" class="hidden">
+          <p class="ph-count" id="resultsMeta"></p>
+          <div class="ph-results-grid" id="resultsContainer"></div>
+        </div>
+      </section>
+
+      <!-- Trust Strip -->
+      <section class="ph-trust-strip" aria-label="مميزات الصيدلية">
+        <div class="ph-trust-item">
+          <span>🚚</span>
+          <div><strong>توصيل سريع</strong><small>شعشاع وأشمون</small></div>
+        </div>
+        <div class="ph-trust-item">
+          <span>👨‍⚕️</span>
+          <div><strong>إشراف صيدلي</strong><small>استشارة وبدائل آمنة</small></div>
+        </div>
+        <div class="ph-trust-item">
+          <span>💳</span>
+          <div><strong>دفع مرن</strong><small>كاش • إنستاباي • محفظة</small></div>
+        </div>
+      </section>
+
+      <!-- Categories Grid (Each opens a dedicated full page!) -->
+      <section class="ph-sec">
+        <div class="ph-sec-head">
+          <h2 class="ph-h2">تصفّح أقسام الصيدلية</h2>
+          <span class="ph-sub-sm">اضغط على أي قسم لعرض جميع أصنافه المتاحة</span>
+        </div>
+        <div class="ph-cat-grid" id="categoriesGrid">
+          <button type="button" class="ph-cat-card cat-med" data-open-cat="med">
+            <div class="ph-cat-ic">💊</div>
+            <div class="ph-cat-body">
+              <strong>الأدوية والعلاجات</strong>
+              <span class="ph-cat-cnt" id="cntCatMed">— صنف متاح</span>
+            </div>
+            <span class="ph-cat-go">تصفح ←</span>
+          </button>
+
+          <button type="button" class="ph-cat-card cat-care" data-open-cat="care">
+            <div class="ph-cat-ic">🧴</div>
+            <div class="ph-cat-body">
+              <strong>العناية والبشرة والشعر</strong>
+              <span class="ph-cat-cnt" id="cntCatCare">— صنف متاح</span>
+            </div>
+            <span class="ph-cat-go">تصفح ←</span>
+          </button>
+
+          <button type="button" class="ph-cat-card cat-baby" data-open-cat="baby">
+            <div class="ph-cat-ic">👶</div>
+            <div class="ph-cat-body">
+              <strong>الأطفال والألبان</strong>
+              <span class="ph-cat-cnt" id="cntCatBaby">— صنف متاح</span>
+            </div>
+            <span class="ph-cat-go">تصفح ←</span>
+          </button>
+
+          <button type="button" class="ph-cat-card cat-sup" data-open-cat="sup">
+            <div class="ph-cat-ic">🩹</div>
+            <div class="ph-cat-body">
+              <strong>المستلزمات الطبية</strong>
+              <span class="ph-cat-cnt" id="cntCatSup">— صنف متاح</span>
+            </div>
+            <span class="ph-cat-go">تصفح ←</span>
           </button>
         </div>
       </section>
 
-      <footer class="ph-closing" id="catalogFooter">
-        قايمة الأصناف والأسعار محدثة تلقائياً من نظام الصيدلية. الأسعار بالجنيه المصري.
-      </footer>
+      <!-- Request Unavailable Item Card -->
+      <section class="ph-card ph-req-card">
+        <div class="ph-req-head">
+          <div>
+            <h2 class="ph-h2">مش لاقي اللي بتدور عليه؟</h2>
+            <p class="ph-note">اكتب اسم الصنف — لو لقينا له بديل متاح بنفس المادة الفعالة هنعرضهولك فوراً بموافقة الصيدلي، أو نطلبهولك مخصوص.</p>
+          </div>
+          <button type="button" class="ph-btn ph-btn-navy" id="btnOpenRequest">📝 اطلب صنف أو ابحث عن بديل</button>
+        </div>
+        <div class="ph-panel">
+          <p class="ph-panel-title">💡 نظام العربون للأصناف الخاصة</p>
+          <p>ابعت طلبك على الواتساب، والعربون بيتحدد حسب قيمة الصنف لما نرد عليك. الدفع إنستاباي على <bdi><strong>01277887384</strong></bdi> أو محفظة على <bdi><strong>01159475472</strong></bdi> مع إرسال صورة التحويل على واتساب.</p>
+        </div>
+      </section>
+
+      <!-- Pharmacy Info & Install App Card -->
+      <section class="ph-card ph-info-card">
+        <h2 class="ph-h2">عن الصيدلية</h2>
+        <div class="ph-info-rows">
+          <div>📍 <strong>العنوان:</strong> شعشاع - أشمون - المنوفية</div>
+          <div>🕒 <strong>المواعيد:</strong> يومياً من 8 صباحاً (ومتاح متابعة التواجد بعد منتصف الليل لحظياً)</div>
+          <div>📞 <strong>التليفون وواتساب:</strong> <bdi>01100958082</bdi></div>
+        </div>
+        <button type="button" class="ph-btn ph-btn-ghost ph-install-btn hidden" id="btnInstallPwa">
+          📲 تثبيت صفحة الصيدلية كتطبيق على الموبايل
+        </button>
+        <footer class="ph-closing" id="catalogFooter">
+          قايمة الأصناف والأسعار محدثة تلقائياً من نظام الصيدلية. الأسعار بالجنيه المصري.
+        </footer>
+      </section>
     </main>
+
+    <!-- ==================== VIEW 2: DEDICATED CATEGORY PAGE ==================== -->
+    <section id="viewCategory" class="ph-view hidden" aria-label="صفحة القسم">
+      <div class="ph-cat-hero" id="catHeroBanner">
+        <button type="button" class="ph-cat-back-pill" id="btnCatBack">→ الرجوع للصفحة الرئيسية</button>
+        <div class="ph-cat-hero-row">
+          <span class="ph-cat-hero-ic" id="catHeroIcon">💊</span>
+          <div>
+            <h1 class="ph-cat-hero-title" id="catHeroTitle">الأدوية والعلاجات</h1>
+            <p class="ph-cat-hero-sub" id="catHeroSub">— صنف متاح</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ph-card ph-cat-toolbar">
+        <div class="ph-search-wrap">
+          <span class="ph-search-ic" aria-hidden="true">🔍</span>
+          <input
+            id="catSearchInput"
+            class="ph-search"
+            type="search"
+            autocomplete="off"
+            placeholder="ابحث داخل هذا القسم..."
+            aria-label="ابحث داخل القسم"
+          />
+          <button type="button" id="btnClearCatSearch" class="ph-search-clear hidden" aria-label="مسح">✕</button>
+        </div>
+
+        <div class="ph-cat-controls">
+          <div class="ph-sort-pills" id="catSortPills">
+            <button type="button" class="ph-chip active" data-sort="ar">أبجدي أ-ي</button>
+            <button type="button" class="ph-chip" data-sort="price_asc">الأقل سعراً</button>
+            <button type="button" class="ph-chip" data-sort="price_desc">الأعلى سعراً</button>
+          </div>
+          <label class="ph-avail-switch">
+            <input type="checkbox" id="chkCatShowOut" />
+            <span>إظهار غير المتوفر أيضاً</span>
+          </label>
+        </div>
+      </div>
+
+      <p class="ph-count" id="catResultsMeta"></p>
+      <div class="ph-results-grid" id="catResultsContainer"></div>
+      <div class="ph-load-more-wrap hidden" id="catLoadMoreWrap">
+        <button type="button" class="ph-btn ph-btn-ghost" id="btnCatLoadMore">عرض المزيد</button>
+      </div>
+    </section>
   </div>
 
-  <!-- Sticky Floating Cart Bar -->
+  <!-- Sticky Floating Bottom Cart Bar (Always Shows Preview CTA) -->
   <div class="ph-cartbar-dock hidden" id="cartDock">
     <button type="button" class="ph-cartbar" id="btnOpenCart">
-      <span id="cartBarCount">السلة: 0 صنف</span>
-      <span class="ph-cartbar-total" id="cartBarTotal">0 ج</span>
-      <span class="ph-cartbar-cta">راجع وابعت الطلب ←</span>
+      <div class="ph-cartbar-right">
+        <span class="ph-cartbar-badge" id="cartBarBadge">0</span>
+        <div class="ph-cartbar-info">
+          <strong id="cartBarCount">السلة: 0 صنف</strong>
+          <small id="cartBarPreviewNames">اضغط لمعاينة الأصناف وإرسال الطلب</small>
+        </div>
+      </div>
+      <div class="ph-cartbar-left">
+        <span class="ph-cartbar-total" id="cartBarTotal">0 ج</span>
+        <span class="ph-cartbar-cta">معاينة وطلب ←</span>
+      </div>
     </button>
   </div>
 
-  <!-- Cart Dialog -->
+  <!-- Cart Preview & Checkout Dialog -->
   <dialog id="cartDialog" class="ph-dialog">
     <div class="ph-dialog-head">
-      <h2>سلة الطلب</h2>
+      <h2>🛒 معاينة السلة وإرسال الطلب</h2>
       <div class="ph-dialog-head-actions">
         <button type="button" class="ph-link-danger" id="btnClearCart">تفريغ السلة</button>
         <button type="button" class="ph-close" id="btnCloseCart" aria-label="اقفل">✕</button>
@@ -164,26 +309,34 @@
     <div id="cartDialogBody"></div>
   </dialog>
 
-  <!-- Request Unavailable Item Dialog -->
+  <!-- Request Unavailable Item Dialog (WITH LIVE ALTERNATIVES!) -->
   <dialog id="requestDialog" class="ph-dialog">
     <div class="ph-dialog-head">
-      <h2>اطلب صنف مش متوفر</h2>
+      <h2>📝 اطلب صنف مش متوفر</h2>
       <button type="button" class="ph-close" id="btnCloseRequest" aria-label="اقفل">✕</button>
     </div>
-    <textarea id="requestInput" class="ph-address" rows="2" placeholder="اكتب اسم الصنف اللي محتاجه" aria-label="اسم الصنف المطلوب"></textarea>
+    <p class="ph-note" style="margin-bottom:8px;">اكتب اسم الصنف — لو متوفر عندنا أو ليه <strong>بديل بنفس المادة الفعالة</strong> هيظهرلك تحت فوراً:</p>
+    <input id="requestInput" type="text" class="ph-search" style="padding-right:14px;" placeholder="مثال: كتافلام 50 أو أوجمنتين..." aria-label="اسم الصنف المطلوب" autocomplete="off" />
+
+    <!-- Live Smart Suggestions & Alternatives inside Request Modal! -->
+    <div id="requestLiveSuggestions" class="ph-req-live hidden"></div>
+
     <a id="btnSendRequestWa" class="ph-btn ph-send ph-btn-disabled" href="https://wa.me/201100958082" target="_blank" rel="noreferrer">
-      💬 ابعت الطلب على واتساب
+      💬 ابعت طلب الصنف الأصلي على واتساب
+    </a>
+    <a id="btnAskAltWa" class="ph-btn ph-btn-teal ph-btn-disabled" style="width:100%;margin-bottom:12px;" href="https://wa.me/201100958082" target="_blank" rel="noreferrer">
+      🧪 اسأل الصيدلي عن بديل متاح على واتساب
     </a>
     <div class="ph-panel">
-      <p class="ph-panel-title">العربون</p>
-      <p>العربون بيتحدد على حسب قيمة الصنف لما نرد عليك على الواتساب. الدفع انستاباي على <bdi>01277887384</bdi> أو محفظة على <bdi>01159475472</bdi>، وابعت صورة التحويل على الواتساب. ولو عندك صورة للمنتج ابعتها مع الطلب.</p>
+      <p class="ph-panel-title">العربون للأصناف الخاصة</p>
+      <p>العربون بيتحدد حسب قيمة الصنف لما نرد عليك على الواتساب. الدفع إنستاباي على <bdi>01277887384</bdi> أو محفظة على <bdi>01159475472</bdi>، وابعت صورة التحويل على الواتساب.</p>
     </div>
   </dialog>
 
   <!-- Pharmacist-Approved Alternative Consultation Dialog -->
   <dialog id="altDialog" class="ph-dialog">
     <div class="ph-dialog-head">
-      <h2>اختيار بديل بموافقة الصيدلي</h2>
+      <h2>🧪 اختيار بديل بموافقة الصيدلي</h2>
       <button type="button" class="ph-close" id="btnCloseAlt" aria-label="اقفل">✕</button>
     </div>
     <div id="altDialogBody"></div>
