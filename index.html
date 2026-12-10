@@ -442,9 +442,17 @@
 
     <div id="aiImgPreviewBar" class="ai-img-preview hidden"></div>
 
+    <!-- Dual Camera / Gallery Chooser Bar (works on 100% of Android & iOS phones!) -->
+    <div id="aiPhotoSourceBar" class="ai-photo-bar hidden">
+      <button type="button" id="btnPickCamera" class="ai-photo-opt">📸 تصوير بالكاميرا</button>
+      <button type="button" id="btnPickGallery" class="ai-photo-opt">🖼️ اختيار من الاستوديو</button>
+      <button type="button" id="btnClosePhotoBar" class="ai-clear-img" aria-label="إغلاق">✕</button>
+    </div>
+
     <div class="ai-input-bar">
-      <input type="file" id="aiFileInput" accept="image/*" class="hidden" />
-      <button type="button" id="btnAiCamera" class="ai-cam-btn" title="صوّر علبة الدواء أو اختار صورة من الاستوديو" aria-label="رفع أو تصوير صورة">📷</button>
+      <input type="file" id="aiFileCamera" accept="image/*" capture="environment" class="hidden" />
+      <input type="file" id="aiFileGallery" accept="image/*" class="hidden" />
+      <button type="button" id="btnAiCamera" class="ai-cam-btn" title="تصوير بالكاميرا أو اختيار صورة من الاستوديو" aria-label="إرفاق صورة">📷</button>
       <input id="aiChatInput" type="text" class="ai-input" placeholder="اسأل عن دواء، سعر، بديل، أو طريقة استخدام..." autocomplete="off" />
       <button type="button" id="btnAiSend" class="ai-send-btn">إرسال</button>
     </div>
