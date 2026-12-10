@@ -1,5 +1,5 @@
-/* Service Worker v2.18 — Network-First for catalog.json, status.json & ai-config.json */
-const CACHE_NAME = 'esraa-pharmacy-v2-18-0';
+/* Service Worker v2.19 — Network-First for catalog.json, status.json & ai-config.json */
+const CACHE_NAME = 'esraa-pharmacy-v2-19-1';
 const STATIC_ASSETS = ['./', './index.html', './style.css', './app.js', './ai-chat.js', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
