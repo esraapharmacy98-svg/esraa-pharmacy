@@ -3,8 +3,9 @@
   'use strict';
 
   const WA_NUM = '201100958082';
+  const DEFAULT_WORKER_URL = 'https://esraa-pharmacy-ai.esraa-pharmacy98.workers.dev';
   const SESSION_KEY = 'esraa_ai_session_v1';
-  let workerUrl = '';
+  let workerUrl = DEFAULT_WORKER_URL;
   let history = []; // [{ role: 'user'|'model', text }]
   let pendingImage = null; // { base64, mime, previewUrl }
   let busy = false;
@@ -46,7 +47,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error('ملف الصورة غير صالح'));
         img.onload = () => {
-          const maxDim = 1024;
+          const maxDim = 880;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -63,7 +64,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
           const base64 = dataUrl.split(',')[1] || '';
           resolve({ base64, mime: 'image/jpeg', previewUrl: dataUrl });
         };
@@ -215,7 +216,12 @@
       previewUrl: imgObj ? imgObj.previewUrl : '',
     });
 
-    const typingEl = appendMessage('bot', '<span class="ai-typing">جاري الفحص في كتالوج الصيدلية...</span>');
+    const typingEl = appendMessage(
+      'bot',
+      imgObj
+        ? '<span class="ai-typing">📸 جاري قراءة الصورة وفحص التوفر في الكتالوج...</span>'
+        : '<span class="ai-typing">⏳ جاري الفحص في كتالوج الصيدلية...</span>'
+    );
     busy = true;
     const sendBtn = document.getElementById('btnAiSend');
     if (sendBtn) sendBtn.disabled = true;
@@ -223,19 +229,26 @@
     try {
       let data = null;
       if (workerUrl) {
-        const resp = await fetch(`${workerUrl}/api/chat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: text,
-            history: history.slice(-4),
-            imageBase64: imgObj ? imgObj.base64 : '',
-            imageMime: imgObj ? imgObj.mime : '',
-            sessionId: getSessionId(),
-          }),
-        });
-        if (resp.ok) {
-          data = await resp.json();
+        const ctrl = new AbortController();
+        const tOut = setTimeout(() => ctrl.abort(), 22000);
+        try {
+          const resp = await fetch(`${workerUrl}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: text,
+              history: history.slice(-4),
+              imageBase64: imgObj ? imgObj.base64 : '',
+              imageMime: imgObj ? imgObj.mime : '',
+              sessionId: getSessionId(),
+            }),
+            signal: ctrl.signal,
+          });
+          if (resp.ok) {
+            data = await resp.json();
+          }
+        } finally {
+          clearTimeout(tOut);
         }
       }
 
