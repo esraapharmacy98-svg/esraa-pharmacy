@@ -354,19 +354,77 @@
         <span class="ai-avatar">🤖</span>
         <div>
           <h2>المساعد الذكي — صيدلية د. إسراء</h2>
-          <small>متاح 24 ساعة • أسعار وتوفر فعلي • قراءة صور العلب</small>
+          <small>متاح 24 ساعة • دواء وروشتة • تقييم أعراض • مستشار بشرة وشعر</small>
         </div>
       </div>
       <button type="button" class="ph-close" id="btnCloseAiChat" aria-label="اقفل">✕</button>
     </div>
 
-    <div class="ai-disclaimer">
-      ℹ️ الإجابات للاستعلام عن التوفر والأسعار ومنتجات العناية فقط — للتشخيص والجرعات استشر د. إسراء على الواتساب.
+    <!-- 3 Intelligent Modes Bar -->
+    <div class="ai-mode-bar" id="aiModeBar" role="tablist">
+      <button type="button" class="ai-mode-btn active" data-ai-mode="general">💊 دواء وروشتة</button>
+      <button type="button" class="ai-mode-btn" data-ai-mode="triage">🩺 تقييم الأعراض</button>
+      <button type="button" class="ai-mode-btn" data-ai-mode="cosmetics">✨ البشرة والشعر</button>
     </div>
 
-    <div class="ai-quick-row">
+    <div class="ai-disclaimer" id="aiDisclaimerBar">
+      ℹ️ الإجابات للاستعلام عن التوفر والأسعار وطريقة الاستخدام — للتشخيص النهائي والجرعات استشر د. إسراء على الواتساب.
+    </div>
+
+    <!-- Collapsible 5-Second Intake Form for Triage Mode (CanCare 2026) -->
+    <details id="aiTriageFormBox" class="ai-profile-box hidden" open>
+      <summary>📋 بياناتك السريعة (اختياري — بتساعد التقييم يكون أدق)</summary>
+      <div class="ai-profile-grid">
+        <input id="trAge" type="number" min="1" max="110" class="ai-mini-inp" placeholder="السن (مثلاً 30)" />
+        <select id="trGender" class="ai-mini-inp">
+          <option value="">النوع (اختياري)</option>
+          <option value="ذكر">ذكر</option>
+          <option value="أنثى">أنثى</option>
+          <option value="أنثى (حامل أو مرضعة)">أنثى (حامل أو مرضعة)</option>
+        </select>
+        <input id="trChronic" type="text" class="ai-mini-inp" placeholder="أمراض مزمنة / حساسية؟" />
+        <input id="trMeds" type="text" class="ai-mini-inp" placeholder="أدوية بتاخدها حالياً؟" />
+      </div>
+    </details>
+
+    <!-- Collapsible 5-Second Intake Form for Cosmetics Advisor Mode -->
+    <details id="aiCosmFormBox" class="ai-profile-box hidden" open>
+      <summary>✨ حدّد نوع البشرة/الشعر والميزانية عشان أجهّزلك روتينك</summary>
+      <div class="ai-profile-grid">
+        <select id="cmTarget" class="ai-mini-inp">
+          <option value="العناية بالبشرة">العناية بالبشرة</option>
+          <option value="العناية بالشعر">العناية بالشعر</option>
+        </select>
+        <select id="cmType" class="ai-mini-inp">
+          <option value="دهنية">دهنية</option>
+          <option value="مختلطة">مختلطة</option>
+          <option value="جافة">جافة</option>
+          <option value="حساسة">حساسة</option>
+          <option value="عادية">عادية</option>
+          <option value="تساقط وهيشان">شعر (تساقط / هيشان)</option>
+          <option value="قشرة ودهني">شعر (قشرة / دهني)</option>
+        </select>
+        <select id="cmConcern" class="ai-mini-inp">
+          <option value="حب الشباب والمسام">حب الشباب والمسام</option>
+          <option value="تفتيح وتوحيد اللون">تفتيح وتوحيد اللون</option>
+          <option value="ترطيب ونضارة">ترطيب ونضارة</option>
+          <option value="واقي شمس">واقي شمس</option>
+          <option value="روتين يومي كامل">روتين يومي كامل</option>
+          <option value="علاج تساقط الشعر">علاج تساقط الشعر</option>
+          <option value="علاج القشرة">علاج القشرة</option>
+        </select>
+        <select id="cmBudget" class="ai-mini-inp">
+          <option value="تحت 200 جنيه">تحت 200 ج</option>
+          <option value="من 200 إلى 400 جنيه">200 - 400 ج</option>
+          <option value="ميزانية مفتوحة">ميزانية مفتوحة</option>
+        </select>
+      </div>
+      <button type="button" id="btnCosmBuildRoutine" class="ai-routine-go">✨ اقترح لي روتين من رف الصيدلية الآن</button>
+    </details>
+
+    <div class="ai-quick-row" id="aiQuickRow">
       <button type="button" class="ai-qchip" data-ai-quick="هل الصيدلية فاتحة دلوقتي وإيه العنوان؟">🕒 فاتحين دلوقتي؟</button>
-      <button type="button" class="ai-qchip" data-ai-quick="عايز غسول للبشرة الدهنية في حدود 200 جنيه">🧴 غسول تحت 200ج</button>
+      <button type="button" class="ai-qchip" data-ai-quick="نسيت جرعة دوائي، أتصرف إزاي؟">⏰ نسيت جرعة دواء</button>
       <button type="button" class="ai-qchip" data-ai-quick="عندكم لبن أطفال هيرو أو بيبيلاك وبكام؟">👶 ألبان أطفال</button>
       <button type="button" class="ai-qchip" data-ai-quick="عندكم بانادول إكسترا أو بديله المتاح؟">💊 استعلام دواء</button>
     </div>
@@ -376,7 +434,7 @@
         <div class="ai-bubble">
           <div class="ai-text">
             أهلاً بك في <strong>صيدلية د. إسراء سعيد</strong> 👋<br/>
-            اكتب اسم أي دواء أو منتج عناية، أو اضغط على <strong>📷</strong> لتصوير علبة الدواء — وهقولك فوراً متوفر وبكام وتقدر تضيفه للسلة!
+            اختار الوضع المناسب فوق: <strong>💊 دواء وروشتة</strong> (أسعار وتوفر وصور) أو <strong>🩺 تقييم الأعراض</strong> (فهم مبدئي بدون أدوية) أو <strong>✨ البشرة والشعر</strong> (روتين وطريقة الاستخدام)!
           </div>
         </div>
       </div>
@@ -387,7 +445,7 @@
     <div class="ai-input-bar">
       <input type="file" id="aiFileInput" accept="image/*" class="hidden" />
       <button type="button" id="btnAiCamera" class="ai-cam-btn" title="صوّر علبة الدواء أو اختار صورة من الاستوديو" aria-label="رفع أو تصوير صورة">📷</button>
-      <input id="aiChatInput" type="text" class="ai-input" placeholder="اسأل عن دواء، سعر، بديل، أو غسول..." autocomplete="off" />
+      <input id="aiChatInput" type="text" class="ai-input" placeholder="اسأل عن دواء، سعر، بديل، أو طريقة استخدام..." autocomplete="off" />
       <button type="button" id="btnAiSend" class="ai-send-btn">إرسال</button>
     </div>
   </dialog>
