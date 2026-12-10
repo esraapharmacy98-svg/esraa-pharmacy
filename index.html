@@ -342,6 +342,57 @@
     <div id="altDialogBody"></div>
   </dialog>
 
+  <!-- 24/7 Floating AI Customer Assistant Button & Chat Dialog -->
+  <button type="button" id="btnOpenAiChat" class="ai-fab" aria-label="اسأل المساعد الذكي">
+    <span class="ai-fab-ic">✨</span>
+    <span class="ai-fab-lbl">اسأل المساعد الذكي</span>
+  </button>
+
+  <dialog id="aiChatDialog" class="ph-dialog ai-dialog">
+    <div class="ai-head">
+      <div class="ai-head-info">
+        <span class="ai-avatar">🤖</span>
+        <div>
+          <h2>المساعد الذكي — صيدلية د. إسراء</h2>
+          <small>متاح 24 ساعة • أسعار وتوفر فعلي • قراءة صور العلب</small>
+        </div>
+      </div>
+      <button type="button" class="ph-close" id="btnCloseAiChat" aria-label="اقفل">✕</button>
+    </div>
+
+    <div class="ai-disclaimer">
+      ℹ️ الإجابات للاستعلام عن التوفر والأسعار ومنتجات العناية فقط — للتشخيص والجرعات استشر د. إسراء على الواتساب.
+    </div>
+
+    <div class="ai-quick-row">
+      <button type="button" class="ai-qchip" data-ai-quick="هل الصيدلية فاتحة دلوقتي وإيه العنوان؟">🕒 فاتحين دلوقتي؟</button>
+      <button type="button" class="ai-qchip" data-ai-quick="عايز غسول للبشرة الدهنية في حدود 200 جنيه">🧴 غسول تحت 200ج</button>
+      <button type="button" class="ai-qchip" data-ai-quick="عندكم لبن أطفال هيرو أو بيبيلاك وبكام؟">👶 ألبان أطفال</button>
+      <button type="button" class="ai-qchip" data-ai-quick="عندكم بانادول إكسترا أو بديله المتاح؟">💊 استعلام دواء</button>
+    </div>
+
+    <div id="aiChatFeed" class="ai-feed">
+      <div class="ai-msg ai-msg-bot">
+        <div class="ai-bubble">
+          <div class="ai-text">
+            أهلاً بك في <strong>صيدلية د. إسراء سعيد</strong> 👋<br/>
+            اكتب اسم أي دواء أو منتج عناية، أو اضغط على <strong>📷</strong> لتصوير علبة الدواء — وهقولك فوراً متوفر وبكام وتقدر تضيفه للسلة!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="aiImgPreviewBar" class="ai-img-preview hidden"></div>
+
+    <div class="ai-input-bar">
+      <input type="file" id="aiFileInput" accept="image/*" capture="environment" class="hidden" />
+      <button type="button" id="btnAiCamera" class="ai-cam-btn" title="صوّر علبة الدواء أو الروشتة" aria-label="رفع صورة">📷</button>
+      <input id="aiChatInput" type="text" class="ai-input" placeholder="اسأل عن دواء، سعر، بديل، أو غسول..." autocomplete="off" />
+      <button type="button" id="btnAiSend" class="ai-send-btn">إرسال</button>
+    </div>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="ai-chat.js"></script>
 </body>
 </html>
