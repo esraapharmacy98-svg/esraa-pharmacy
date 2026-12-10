@@ -1266,6 +1266,20 @@
     }
   }
 
+  window.__phBridge = {
+    addById: (id) => {
+      const it = itemsById.get(Number(id));
+      if (!it || !it.available) return false;
+      addToCart(it.id, it.boxAvail === false && it.stripAvail ? 'strip' : 'box');
+      return true;
+    },
+    getStatus: () => statusData || {},
+    searchLocal: (q, limit = 6) => {
+      if (!catalogData || !String(q || '').trim()) return [];
+      return searchPool(searchIndex, q).slice(0, limit).map((x) => x.it);
+    },
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
     fetchLiveStatus();
