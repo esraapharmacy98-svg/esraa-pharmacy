@@ -1361,3 +1361,40 @@ html, body {
   font-size: 11.5px;
   font-weight: 700;
 }
+
+/* Dual Camera / Gallery Chooser & Share-Photo-to-WhatsApp Button */
+.ai-photo-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #eff6ff;
+  border-top: 1px solid #bfdbfe;
+}
+.ai-photo-opt {
+  flex: 1 1 auto;
+  padding: 8px 10px;
+  border: 1.5px solid #93c5fd;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f365c;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.ai-photo-opt:hover { background: #dbeafe; }
+.ai-share-btn {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 11px;
+  background: #0f365c;
+  color: #fff;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
