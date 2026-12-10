@@ -440,7 +440,7 @@
       let data = null;
       if (workerUrl) {
         const ctrl = new AbortController();
-        const tOut = setTimeout(() => ctrl.abort(), 22000);
+        const tOut = setTimeout(() => ctrl.abort(), imgObj ? 30000 : 22000);
         try {
           const resp = await fetch(`${workerUrl}/api/chat`, {
             method: 'POST',
