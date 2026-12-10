@@ -124,7 +124,15 @@
           ctx.drawImage(img, 0, 0, w, h);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
           const base64 = dataUrl.split(',')[1] || '';
-          resolve({ base64, mime: 'image/jpeg', previewUrl: dataUrl });
+          // Build a shareable File object so mobile users can share BOTH photo + summary directly into WhatsApp!
+          canvas.toBlob(
+            (blob) => {
+              const shareFile = blob ? new File([blob], 'esraa-pharmacy-rx.jpg', { type: 'image/jpeg' }) : file;
+              resolve({ base64, mime: 'image/jpeg', previewUrl: dataUrl, file: shareFile });
+            },
+            'image/jpeg',
+            0.72
+          );
         };
         img.src = reader.result;
       };
@@ -260,9 +268,29 @@
       bubble.appendChild(renderSpecialOrdersEl(opts.specialOrders));
     }
 
-    // WhatsApp Pharmacist Handoff CTA
+    // WhatsApp Pharmacist Handoff CTA (+ Native Mobile Photo+Text Share when user uploaded a prescription/box photo!)
     if (role === 'bot' && (opts.needsPharmacist || opts.suggestedWaText || opts.triageCard)) {
       const waMsg = opts.triageCard?.handoffSummary || opts.suggestedWaText || 'السلام عليكم، كنت بستفسر من موقع صيدلية د. إسراء سعيد.';
+      if (opts.sharedImageFile && navigator.canShare) {
+        try {
+          if (navigator.canShare({ files: [opts.sharedImageFile] })) {
+            const shBtn = document.createElement('button');
+            shBtn.type = 'button';
+            shBtn.className = 'ai-share-btn';
+            shBtn.textContent = '📤 شارك صورة الروشتة + الملخص لواتساب د. إسراء';
+            shBtn.addEventListener('click', async () => {
+              try {
+                await navigator.share({
+                  title: 'روشتة — صيدلية د. إسراء سعيد',
+                  text: `${waMsg}\n(رقم واتساب الصيدلية: 01100958082)`,
+                  files: [opts.sharedImageFile],
+                });
+              } catch (_) {}
+            });
+            bubble.appendChild(shBtn);
+          }
+        } catch (_) {}
+      }
       const waHref = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`;
       const cta = document.createElement('a');
       cta.className = opts.needsPharmacist || opts.triageCard ? 'ai-wa-cta urgent' : 'ai-wa-cta';
@@ -271,9 +299,11 @@
       cta.rel = 'noreferrer';
       cta.textContent = opts.triageCard
         ? '📋 ابعت ملخص حالتك الجاهز لد. إسراء على الواتساب'
-        : opts.needsPharmacist
-          ? '👩‍⚕️ تواصل مع د. إسراء على الواتساب للتأكيد الطبي'
-          : '📲 تأكيد وحجز الطلب على واتساب الصيدلية';
+        : opts.sharedImageFile
+          ? '📲 افتح واتساب د. إسراء (وأرفق صورة الروشتة للتأكيد)'
+          : opts.needsPharmacist
+            ? '👩‍⚕️ تواصل مع د. إسراء على الواتساب للتأكيد الطبي'
+            : '📲 تأكيد وحجز الطلب على واتساب الصيدلية';
       bubble.appendChild(cta);
     }
 
@@ -331,12 +361,14 @@
   function clearPendingImage() {
     pendingImage = null;
     const bar = document.getElementById('aiImgPreviewBar');
-    const inp = document.getElementById('aiFileInput');
+    const cInp = document.getElementById('aiFileCamera');
+    const gInp = document.getElementById('aiFileGallery');
     if (bar) {
       bar.classList.add('hidden');
       bar.innerHTML = '';
     }
-    if (inp) inp.value = '';
+    if (cInp) cInp.value = '';
+    if (gInp) gInp.value = '';
   }
 
   function switchMode(newMode) {
@@ -443,6 +475,7 @@
         specialOrders: data.specialOrders || [],
         needsPharmacist: Boolean(data.needsPharmacist),
         suggestedWaText: data.suggestedWaText || '',
+        sharedImageFile: imgObj ? imgObj.file : null,
       });
 
       hist.push({ role: 'user', text: text || '[صورة]' });
@@ -474,9 +507,31 @@
     const sendBtn = document.getElementById('btnAiSend');
     const inp = document.getElementById('aiChatInput');
     const camBtn = document.getElementById('btnAiCamera');
-    const fileInp = document.getElementById('aiFileInput');
+    const photoBar = document.getElementById('aiPhotoSourceBar');
+    const camInp = document.getElementById('aiFileCamera');
+    const galInp = document.getElementById('aiFileGallery');
 
     if (!fab || !dlg) return;
+
+    async function handlePickedFile(file) {
+      if (!file) return;
+      photoBar?.classList.add('hidden');
+      try {
+        pendingImage = await compressImageFile(file);
+        const bar = document.getElementById('aiImgPreviewBar');
+        if (bar) {
+          bar.innerHTML = `
+            <img src="${pendingImage.previewUrl}" class="ai-prev-mini" alt="معاينة"/>
+            <span>تم تجهيز الصورة — اضغط إرسال لفحصها</span>
+            <button type="button" id="btnAiClearImg" class="ai-clear-img">✕</button>
+          `;
+          bar.classList.remove('hidden');
+          document.getElementById('btnAiClearImg')?.addEventListener('click', clearPendingImage);
+        }
+      } catch (err) {
+        alert(err.message || 'تعذر تجهيز الصورة');
+      }
+    }
 
     fab.addEventListener('click', () => {
       dlg.showModal();
@@ -506,26 +561,22 @@
       }
     });
 
-    camBtn?.addEventListener('click', () => fileInp?.click());
-    fileInp?.addEventListener('change', async () => {
-      const file = fileInp.files && fileInp.files[0];
-      if (!file) return;
-      try {
-        pendingImage = await compressImageFile(file);
-        const bar = document.getElementById('aiImgPreviewBar');
-        if (bar) {
-          bar.innerHTML = `
-            <img src="${pendingImage.previewUrl}" class="ai-prev-mini" alt="معاينة"/>
-            <span>تم تجهيز الصورة — اضغط إرسال لفحصها</span>
-            <button type="button" id="btnAiClearImg" class="ai-clear-img">✕</button>
-          `;
-          bar.classList.remove('hidden');
-          document.getElementById('btnAiClearImg')?.addEventListener('click', clearPendingImage);
-        }
-      } catch (err) {
-        alert(err.message || 'تعذر تجهيز الصورة');
-      }
+    camBtn?.addEventListener('click', () => {
+      photoBar?.classList.toggle('hidden');
     });
+    document.getElementById('btnClosePhotoBar')?.addEventListener('click', () => {
+      photoBar?.classList.add('hidden');
+    });
+    document.getElementById('btnPickCamera')?.addEventListener('click', () => {
+      photoBar?.classList.add('hidden');
+      camInp?.click();
+    });
+    document.getElementById('btnPickGallery')?.addEventListener('click', () => {
+      photoBar?.classList.add('hidden');
+      galInp?.click();
+    });
+    camInp?.addEventListener('change', () => handlePickedFile(camInp.files && camInp.files[0]));
+    galInp?.addEventListener('change', () => handlePickedFile(galInp.files && galInp.files[0]));
   }
 
   document.addEventListener('DOMContentLoaded', initAiChat);
