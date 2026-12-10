@@ -1,6 +1,6 @@
-/* Service Worker v2.12 — Network-First for catalog.json & status.json, Stale-While-Revalidate for UI */
-const CACHE_NAME = 'esraa-pharmacy-v2-12-1';
-const STATIC_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './logo.png'];
+/* Service Worker v2.18 — Network-First for catalog.json, status.json & ai-config.json */
+const CACHE_NAME = 'esraa-pharmacy-v2-18-0';
+const STATIC_ASSETS = ['./', './index.html', './style.css', './app.js', './ai-chat.js', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
