@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <title>موزّع الطلبيات — صيدلية د. إسراء سعيد</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-soft: #ecfdf5;
+      --wa: #16a34a;
+      --wa-dark: #15803d;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 165px;
+      line-height: 1.45;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 12px 14px 10px;
+      box-shadow: 0 4px 14px rgba(4, 120, 87, 0.22);
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; }
+    .brand-sub { font-size: 11.5px; opacity: 0.88; margin-top: 2px; }
+    .btn-top {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .progress-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 11.5px;
+    }
+    .p-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-weight: 700;
+    }
+    .p-pill.done { background: #10b981; color: #fff; }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 20px;
+    }
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .search-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      background: var(--surface-2);
+    }
+    .search-input:focus { border-color: var(--primary); background: #fff; }
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 2px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .chip-btn.accent {
+      background: var(--primary-soft);
+      border-color: #a7f3d0;
+      color: var(--primary-dark);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 2px 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .item-list { display: flex; flex-direction: column; gap: 9px; }
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    }
+    .item-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .item-card.sent {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.88;
+    }
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .chk-box {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      background: #fff;
+      margin-top: 2px;
+    }
+    .item-card.selected .chk-box {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 15px; font-weight: 800; color: var(--text); word-break: break-word; }
+    .item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .badge.fast { background: #fee2e2; color: #b91c1c; }
+    .badge.med { background: #fef3c7; color: #b45309; }
+    .badge.disc { background: #dcfce7; color: #166534; }
+    .badge.sent-tag { background: #dbeafe; color: #1d4ed8; }
+    .item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 2px 4px;
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .qty-btn:active { background: #cbd5e1; }
+    .qty-val {
+      min-width: 58px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .item-btns { display: flex; gap: 6px; align-items: center; }
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .btn-mini.wa {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .btn-mini.undo {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    /* Sticky Bottom Action Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-top: 2px solid var(--primary);
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      transition: transform 0.2s ease;
+    }
+    .bottom-dock.hidden { transform: translateY(110%); pointer-events: none; }
+    .dock-inner { max-width: 720px; margin: 0 auto; }
+    .dock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .dock-vendors {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .dock-vendors::-webkit-scrollbar { display: none; }
+    .btn-wa-send {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, var(--wa-dark), var(--wa));
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+    }
+    .btn-wa-send.any {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .btn-copy-sel {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 18px;
+      padding: 16px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .phone-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .phone-row label { font-size: 13px; font-weight: 700; }
+    .phone-row input {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      direction: ltr;
+      text-align: left;
+    }
+    .btn-save-phones {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .state-box {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.2s;
+    }
+    .toast.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-row">
+      <div>
+        <div class="brand-title" id="hdrTitle">📦 موزّع الطلبيات الذكي</div>
+        <div class="brand-sub" id="hdrSub">صيدلية د. إسراء سعيد — جاري التحميل...</div>
+      </div>
+      <button class="btn-top" id="btnOpenPhones">⚙️ أرقام المخازن</button>
+    </div>
+    <div class="progress-strip" id="progressStrip"></div>
+  </header>
+
+  <main class="wrap">
+    <div id="loadingBox" class="state-box">⏳ جاري تحميل قائمة الطلبية...</div>
+    <div id="errorBox" class="state-box" style="display:none;color:var(--danger);"></div>
+
+    <div id="appBody" style="display:none;">
+      <div class="controls-card">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 ابحث عن صنف بالاسم..." />
+        <div class="chips-row" id="quickChips"></div>
+      </div>
+
+      <div class="section-head">
+        <span>🛒 أصناف متبقية للطلب (<span id="pendingCnt">0</span>)</span>
+        <span style="font-size:11.5px;font-weight:600;">علّم واضغط المخزن تحت</span>
+      </div>
+      <div class="item-list" id="pendingList"></div>
+
+      <div id="sentSection" style="display:none;">
+        <div class="section-head">
+          <span>✅ تم إرسالها للمخازن (<span id="sentCnt">0</span>)</span>
+          <button class="btn-mini" id="btnResetSent" style="padding:3px 8px;font-size:11px;">إعادة الكل</button>
+        </div>
+        <div class="item-list" id="sentList"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom WhatsApp Distributor Bar -->
+  <div class="bottom-dock hidden" id="bottomDock">
+    <div class="dock-inner">
+      <div class="dock-top">
+        <span id="dockSelText">المحدد: 0 أصناف</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-copy-sel" id="btnCopySelected">📋 نسخ</button>
+          <button class="btn-copy-sel" id="btnClearSelected">إلغاء</button>
+        </div>
+      </div>
+      <div class="dock-vendors" id="dockVendors"></div>
+    </div>
+  </div>
+
+  <!-- Warehouse WhatsApp Numbers Modal -->
+  <div class="modal-bg hidden" id="phonesModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>⚙️ أرقام واتساب المخازن</h3>
+        <button class="btn-mini" id="btnClosePhones">✖</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);">
+        سجّل رقم واتساب كل مخزن مرة واحدة هنا (مثال: <code>01012345678</code>) وهيفتح شات المخزن مباشرة بضغطة زر. ولو مخزن ملوش رقم محفوظ هيفتحلك قائمة محادثات واتساب تختاره فوراً!
+      </p>
+      <div id="phonesFormList"></div>
+      <div class="phone-row" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+        <input type="text" id="newVenName" placeholder="إضافة مخزن جديد (مثلاً: الرسالة)" style="direction:rtl;text-align:right;border:1.5px solid var(--border);border-radius:9px;padding:8px;font-family:inherit;" />
+        <input type="tel" id="newVenPhone" placeholder="010xxxxxxxx" />
+      </div>
+      <button class="btn-save-phones" id="btnSavePhones">💾 حفظ الأرقام على الموبايل</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastEl"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const WORKER_BASE = "https://esraa-pharmacy-ai.esraa-pharmacy98.workers.dev";
+      const PHONES_KEY = "esraa_distributor_wa_phones_v1";
+      const DEFAULT_VENDORS = [
+        { id: "safawa", name: "الصفوة", match: ["الصفوه", "الصفوة"], phone: "" },
+        { id: "ph", name: "بي اتش", match: ["بي اتش", "بى اتش", "ph"], phone: "" },
+        { id: "pharma", name: "فارما أوفرسيز", match: ["فارما اوفرسيز", "فارما أوفرسيز"], phone: "" },
+        { id: "badr", name: "بدر فارما", match: ["بدر فارما"], phone: "" },
+        { id: "andalus", name: "الأندلس", match: ["الاندلس", "الأندلس"], phone: "" },
+        { id: "watania", name: "الوطنية", match: ["الوطنية", "الوطنيه"], phone: "" },
+      ];
+
+      let sessionToken = "";
+      let orderPayload = null;
+      let items = [];
+      let selectedIds = new Set();
+      let sentMap = {};     // pid -> { vendor, time, qty }
+      let customQtys = {};  // pid -> number
+      let vendors = loadVendors();
+      let searchQ = "";
+      let saveTimer = null;
+
+      function loadVendors() {
+        try {
+          const raw = localStorage.getItem(PHONES_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch {}
+        return JSON.parse(JSON.stringify(DEFAULT_VENDORS));
+      }
+
+      function saveVendorsToLocal() {
+        try { localStorage.setItem(PHONES_KEY, JSON.stringify(vendors)); } catch {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      }
+
+      function esc(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function formatBoxesAr(q) {
+        const n = Math.max(1, Math.round(Number(q) || 1));
+        if (n === 1) return "1 علبة";
+        if (n === 2) return "2 علبة";
+        if (n >= 3 && n <= 10) return `${n} علب`;
+        return `${n} علبة`;
+      }
+
+      function cleanEgyptPhone(raw) {
+        let d = String(raw || "").replace(/[^\d]/g, "");
+        if (!d) return "";
+        if (d.startsWith("00")) d = d.slice(2);
+        if (d.startsWith("01") && d.length === 11) return "2" + d;
+        if (d.startsWith("20") && d.length === 12) return d;
+        return d;
+      }
+
+      function getQty(it) {
+        return customQtys[it.id] !== undefined ? customQtys[it.id] : it.q;
+      }
+
+      function buildOrderLine(it) {
+        return `${it.n} ${formatBoxesAr(getQty(it))}`;
+      }
+
+      function persistState() {
+        const st = { sentMap, customQtys };
+        if (sessionToken) {
+          try { localStorage.setItem("esraa_order_st_" + sessionToken, JSON.stringify(st)); } catch {}
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            fetch(`${WORKER_BASE}/api/order-session/${encodeURIComponent(sessionToken)}/state`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ state: st }),
+            }).catch(() => {});
+          }, 400);
+        }
+      }
+
+      function openWhatsApp(phoneRaw, text) {
+        const clean = cleanEgyptPhone(phoneRaw);
+        const encoded = encodeURIComponent(text);
+        const url = clean ? `https://wa.me/${clean}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+        window.open(url, "_blank");
+      }
+
+      function sendItemsToVendor(itemList, vendorName, vendorPhone) {
+        if (!itemList.length) return;
+        const text = itemList.map(buildOrderLine).join("\n\n");
+        const nowStr = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+        itemList.forEach((it) => {
+          sentMap[it.id] = { vendor: vendorName, time: nowStr, qty: getQty(it) };
+          selectedIds.delete(it.id);
+        });
+        persistState();
+        renderAll();
+        openWhatsApp(vendorPhone, text);
+        showToast(`✅ تم تجهيز ${itemList.length} صنف لـ ${vendorName} على واتساب`);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("📋 تم النسخ بنجاح!")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("📋 تم النسخ بنجاح!");
+      }
+
+      function renderQuickChips() {
+        const pending = items.filter((it) => !sentMap[it.id]);
+        const chips = [
+          `<button class="chip-btn accent" data-act="sel_all">☑️ تحديد كل المتبقي (${pending.length})</button>`,
+        ];
+        // Count pending items by best-discount vendor
+        const bvCounts = {};
+        pending.forEach((it) => {
+          const bv = (it.bv || "").trim();
+          if (bv) bvCounts[bv] = (bvCounts[bv] || 0) + 1;
+        });
+        Object.entries(bvCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .forEach(([vname, cnt]) => {
+            const shortNm = vname.replace(/^مخزن\s+/, "").replace(/^شركة\s+/, "").replace(/\s+اشمون$/, "");
+            chips.push(
+              `<button class="chip-btn" data-bestv="${esc(vname)}">💰 ${esc(shortNm)} (${cnt})</button>`
+            );
+          });
+        const row = document.getElementById("quickChips");
+        row.innerHTML = chips.join("");
+        row.querySelectorAll("[data-act='sel_all']").forEach((b) => {
+          b.onclick = () => {
+            pending.forEach((it) => selectedIds.add(it.id));
+            renderAll();
+          };
+        });
+        row.querySelectorAll("[data-bestv]").forEach((b) => {
+          b.onclick = () => {
+            const target = b.dataset.bestv;
+            selectedIds.clear();
+            pending.filter((it) => it.bv === target).forEach((it) => selectedIds.add(it.id));
+            renderAll();
+            showToast(`تم تحديد ${selectedIds.size} صنف بأعلى خصم لدى ${target}`);
+          };
+        });
+      }
+
+      function renderItemCard(it, isSent) {
+        const q = getQty(it);
+        const isSel = selectedIds.has(it.id);
+        const sentInfo = sentMap[it.id];
+        const velHtml =
+          it.v === "fast"
+            ? `<span class="badge fast">🔥 سريع</span>`
+            : it.v === "med"
+              ? `<span class="badge med">⚡ متوسط</span>`
+              : "";
+        const bestShort = (it.bv || "").replace(/^مخزن\s+/, "").replace(/^شركة\s+/, "").replace(/\s+اشمون$/, "");
+        const discHtml = bestShort
+          ? `<span class="badge disc">💰 ${esc(bestShort)}${it.bd ? " " + it.bd + "%" : ""}</span>`
+          : "";
+        const sentHtml = sentInfo
+          ? `<span class="badge sent-tag">✅ أُرسل لـ ${esc(sentInfo.vendor)} (${esc(sentInfo.time)})</span>`
+          : "";
+
+        return `
+          <div class="item-card ${isSel ? "selected" : ""} ${isSent ? "sent" : ""}" data-id="${it.id}">
+            <div class="item-top" data-toggle="${it.id}">
+              ${isSent ? "" : `<div class="chk-box">${isSel ? "✓" : ""}</div>`}
+              <div class="item-info">
+                <div class="item-name">${esc(it.n)}</div>
+                <div class="item-badges">
+                  ${sentHtml}
+                  ${velHtml}
+                  ${discHtml}
+                  ${it.r ? `<span class="badge">${esc(it.r)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="item-bottom">
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" data-dec="${it.id}">−</button>
+                <span class="qty-val">${formatBoxesAr(q)}</span>
+                <button type="button" class="qty-btn" data-inc="${it.id}">+</button>
+              </div>
+              <div class="item-btns">
+                ${
+                  isSent
+                    ? `<button type="button" class="btn-mini undo" data-undo="${it.id}">↩️ إرجاع للطلب</button>`
+                    : `<button type="button" class="btn-mini wa" data-single-wa="${it.id}">📲 واتساب لوحده</button>`
+                }
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderDock() {
+        const dock = document.getElementById("bottomDock");
+        const selItems = items.filter((it) => selectedIds.has(it.id) && !sentMap[it.id]);
+        if (!selItems.length) {
+          dock.classList.add("hidden");
+          return;
+        }
+        dock.classList.remove("hidden");
+        const totalBoxes = selItems.reduce((acc, it) => acc + getQty(it), 0);
+        const estCost = selItems.reduce((acc, it) => acc + getQty(it) * (it.bp || 0), 0);
+        document.getElementById("dockSelText").textContent =
+          `المحدد: ${selItems.length} صنف (${totalBoxes} علبة${estCost > 0 ? " • ~" + Math.round(estCost).toLocaleString("en-US") + " ج" : ""})`;
+
+        const vWrap = document.getElementById("dockVendors");
+        vWrap.innerHTML =
+          vendors
+            .map(
+              (v, idx) =>
+                `<button type="button" class="btn-wa-send" data-send-v="${idx}">🟢 ${esc(v.name)}</button>`
+            )
+            .join("") +
+          `<button type="button" class="btn-wa-send any" data-send-any="1">📲 اختيار شات واتساب</button>`;
+
+        vWrap.querySelectorAll("[data-send-v]").forEach((btn) => {
+          btn.onclick = () => {
+            const v = vendors[Number(btn.dataset.sendV)];
+            if (v) sendItemsToVendor(selItems, v.name, v.phone);
+          };
+        });
+        const anyBtn = vWrap.querySelector("[data-send-any]");
+        if (anyBtn) {
+          anyBtn.onclick = () => sendItemsToVendor(selItems, "واتساب", "");
+        }
+      }
+
+      function renderAll() {
+        const q = searchQ.trim().toLowerCase();
+        const matchFn = (it) => !q || (it.n || "").toLowerCase().includes(q) || (it.bv || "").toLowerCase().includes(q);
+        const pendingAll = items.filter((it) => !sentMap[it.id]);
+        const sentAll = items.filter((it) => Boolean(sentMap[it.id]));
+
+        document.getElementById("progressStrip").innerHTML = `
+          <span class="p-pill">متبقي: ${pendingAll.length}</span>
+          <span class="p-pill done">✅ تم إرسال: ${sentAll.length}</span>
+          ${orderPayload?.budgetLabel ? `<span class="p-pill">${esc(orderPayload.budgetLabel)}</span>` : ""}
+        `;
+
+        document.getElementById("pendingCnt").textContent = pendingAll.length;
+        document.getElementById("sentCnt").textContent = sentAll.length;
+
+        const pendEl = document.getElementById("pendingList");
+        const pendFiltered = pendingAll.filter(matchFn);
+        if (!pendFiltered.length) {
+          pendEl.innerHTML = pendingAll.length
+            ? `<div class="state-box">لا توجد أصناف مطابقة للبحث.</div>`
+            : `<div class="state-box">🎉 ما شاء الله! تم توزيع وإرسال كل أصناف الطلبية بالكامل!</div>`;
+        } else {
+          pendEl.innerHTML = pendFiltered.map((it) => renderItemCard(it, false)).join("");
+        }
+
+        const sentSec = document.getElementById("sentSection");
+        if (sentAll.length) {
+          sentSec.style.display = "block";
+          document.getElementById("sentList").innerHTML = sentAll.filter(matchFn).map((it) => renderItemCard(it, true)).join("");
+        } else {
+          sentSec.style.display = "none";
+        }
+
+        renderQuickChips();
+        renderDock();
+      }
+
+      // Event delegation for item cards
+      document.addEventListener("click", (e) => {
+        const tog = e.target.closest("[data-toggle]");
+        if (tog) {
+          const id = Number(tog.dataset.toggle);
+          if (!sentMap[id]) {
+            if (selectedIds.has(id)) selectedIds.delete(id);
+            else selectedIds.add(id);
+            renderAll();
+          }
+          return;
+        }
+        const inc = e.target.closest("[data-inc]");
+        if (inc) {
+          const id = Number(inc.dataset.inc);
+          const it = items.find((x) => x.id === id);
+          if (it) {
+            customQtys[id] = Math.min(99, getQty(it) + 1);
+            persistState();
+            renderAll();
+          }
+          return;
+        }
+        const dec = e.target.closest("[data-dec]");
+        if (dec) {
+          const id = Number(dec.dataset.dec);
+          const it = items.find((x) => x.id === id);
+          if (it) {
+            customQtys[id] = Math.max(1, getQty(it) - 1);
+            persistState();
+            renderAll();
+          }
+          return;
+        }
+        const undo = e.target.closest("[data-undo]");
+        if (undo) {
+          const id = Number(undo.dataset.undo);
+          delete sentMap[id];
+          persistState();
+          renderAll();
+          showToast("↩️ تم إرجاع الصنف لقائمة الطلب");
+          return;
+        }
+        const swa = e.target.closest("[data-single-wa]");
+        if (swa) {
+          const id = Number(swa.dataset.singleWa);
+          const it = items.find((x) => x.id === id);
+          if (it) sendItemsToVendor([it], "واتساب (فردي)", "");
+        }
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQ = e.target.value || "";
+        renderAll();
+      });
+
+      document.getElementById("btnCopySelected").onclick = () => {
+        const selItems = items.filter((it) => selectedIds.has(it.id) && !sentMap[it.id]);
+        if (!selItems.length) return;
+        copyText(selItems.map(buildOrderLine).join("\n\n"));
+      };
+
+      document.getElementById("btnClearSelected").onclick = () => {
+        selectedIds.clear();
+        renderAll();
+      };
+
+      document.getElementById("btnResetSent").onclick = () => {
+        if (!confirm("إعادة كل الأصناف المرسلة إلى القائمة المتبقية؟")) return;
+        sentMap = {};
+        persistState();
+        renderAll();
+      };
+
+      // Warehouse WhatsApp numbers modal
+      function openPhonesModal() {
+        const wrap = document.getElementById("phonesFormList");
+        wrap.innerHTML = vendors
+          .map(
+            (v, i) => `
+            <div class="phone-row">
+              <label>🏢 ${esc(v.name)}</label>
+              <input type="tel" data-vphone="${i}" value="${esc(v.phone || "")}" placeholder="010xxxxxxxx" />
+            </div>`
+          )
+          .join("");
+        document.getElementById("newVenName").value = "";
+        document.getElementById("newVenPhone").value = "";
+        document.getElementById("phonesModal").classList.remove("hidden");
+      }
+
+      document.getElementById("btnOpenPhones").onclick = openPhonesModal;
+      document.getElementById("btnClosePhones").onclick = () => document.getElementById("phonesModal").classList.add("hidden");
+      document.getElementById("phonesModal").onclick = (e) => {
+        if (e.target.id === "phonesModal") e.target.classList.add("hidden");
+      };
+      document.getElementById("btnSavePhones").onclick = () => {
+        document.querySelectorAll("[data-vphone]").forEach((inp) => {
+          const i = Number(inp.dataset.vphone);
+          if (vendors[i]) vendors[i].phone = (inp.value || "").trim();
+        });
+        const nn = (document.getElementById("newVenName").value || "").trim();
+        const np = (document.getElementById("newVenPhone").value || "").trim();
+        if (nn) {
+          vendors.push({ id: "c_" + Date.now(), name: nn, match: [nn], phone: np });
+        }
+        saveVendorsToLocal();
+        document.getElementById("phonesModal").classList.add("hidden");
+        renderDock();
+        showToast("💾 تم حفظ أرقام المخازن بنجاح ✅");
+      };
+
+      // Boot: read #id=<token> from URL hash (or fallback ?id= / #d=<base64>)
+      async function boot() {
+        const hash = (window.location.hash || "").replace(/^#/, "");
+        const params = new URLSearchParams(hash || window.location.search.replace(/^\?/, ""));
+        const tok = (params.get("id") || "").trim();
+        const inlineData = (params.get("d") || "").trim();
+
+        try {
+          if (tok) {
+            sessionToken = tok;
+            const resp = await fetch(`${WORKER_BASE}/api/order-session/${encodeURIComponent(tok)}`);
+            const data = await resp.json();
+            if (!resp.ok || !data.ok) {
+              throw new Error(data.error || "تعذر تحميل الطلبية.");
+            }
+            orderPayload = data.payload || {};
+            items = Array.isArray(orderPayload.items) ? orderPayload.items : [];
+            // Merge remote synced state + local backup state
+            const remoteSt = data.state || {};
+            let localSt = {};
+            try { localSt = JSON.parse(localStorage.getItem("esraa_order_st_" + tok) || "{}"); } catch {}
+            sentMap = { ...(remoteSt.sentMap || {}), ...(localSt.sentMap || {}) };
+            customQtys = { ...(remoteSt.customQtys || {}), ...(localSt.customQtys || {}) };
+          } else if (inlineData) {
+            const bin = atob(inlineData.replace(/-/g, "+").replace(/_/g, "/"));
+            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+            orderPayload = JSON.parse(new TextDecoder().decode(bytes));
+            items = Array.isArray(orderPayload.items) ? orderPayload.items : [];
+          } else {
+            throw new Error("افتح هذه الصفحة من زر «📲 موزّع الطلبيات» داخل بوت تليجرام.");
+          }
+
+          document.getElementById("hdrTitle").textContent = orderPayload.title || "📦 موزّع الطلبيات الذكي";
+          document.getElementById("hdrSub").textContent = orderPayload.subtitle || "صيدلية د. إسراء سعيد";
+          document.getElementById("loadingBox").style.display = "none";
+          document.getElementById("appBody").style.display = "block";
+          renderAll();
+        } catch (err) {
+          document.getElementById("loadingBox").style.display = "none";
+          const errEl = document.getElementById("errorBox");
+          errEl.style.display = "block";
+          errEl.innerHTML = `<strong>⚠️ تعذر فتح الطلبية</strong><div style="margin-top:8px;color:#475569;font-size:13.5px;">${esc(err.message || err)}</div>`;
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
