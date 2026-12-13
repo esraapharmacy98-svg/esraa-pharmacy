@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>لوحة قيادة الصيدلية — د/ إسراء سعيد</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-light: #10b981;
+      --primary-soft: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --wa: #16a34a;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    body {
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 12px 14px 11px;
+      box-shadow: 0 4px 16px rgba(6, 78, 59, 0.24);
+    }
+    .top-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.95);
+      padding: 3px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+    .brand-title { font-size: 15.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; opacity: 0.88; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulse 2s infinite;
+    }
+    .pulse-dot.closed { background: #fbbf24; animation: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .btn-refresh {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+    .btn-refresh:active { transform: scale(0.96); }
+    .btn-refresh.spinning .ico { display: inline-block; animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    .m-pill {
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 2.5px 9px;
+      font-weight: 600;
+    }
+    .m-pill.warn { background: rgba(251, 191, 36, 0.25); color: #fef3c7; }
+
+    /* Container */
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 18px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-hero {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 65%, #059669 100%);
+      color: #fff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-hero::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      top: -45px;
+      left: -35px;
+      pointer-events: none;
+    }
+    .hero-label { font-size: 12.5px; opacity: 0.9; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .hero-val { font-size: 30px; font-weight: 900; margin: 4px 0 8px; letter-spacing: -0.5px; }
+    .hero-val small { font-size: 15px; font-weight: 700; opacity: 0.85; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .hero-mini {
+      background: rgba(255,255,255,0.13);
+      border-radius: 11px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .hero-mini .k { font-size: 10.5px; opacity: 0.85; }
+    .hero-mini .v { font-size: 13.5px; font-weight: 800; margin-top: 1px; }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .card-title .sub { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+    /* KPI Grid */
+    .kpi-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .kpi-box.green { background: var(--primary-soft); border-color: #a7f3d0; }
+    .kpi-box.amber { background: var(--amber-soft); border-color: #fde68a; }
+    .kpi-box.red { background: var(--danger-soft); border-color: #fecaca; }
+    .kpi-box.blue { background: var(--blue-soft); border-color: #bae6fd; }
+    .kpi-box .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-box .num { font-size: 16.5px; font-weight: 900; margin-top: 2px; color: var(--text); }
+    .kpi-box.green .num { color: var(--primary-dark); }
+    .kpi-box.red .num { color: var(--danger); }
+    .kpi-box.amber .num { color: #b45309; }
+    .kpi-box.blue .num { color: #0369a1; }
+    .kpi-box .hint { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.green { background: #d1fae5; color: #065f46; }
+    .badge.red { background: #fee2e2; color: #b91c1c; }
+    .badge.amber { background: #fef3c7; color: #92400e; }
+    .badge.blue { background: #e0f2fe; color: #0369a1; }
+    .badge.gray { background: #e2e8f0; color: #334155; }
+    .badge.white { background: rgba(255,255,255,0.2); color: #fff; }
+
+    /* Equation rows */
+    .eq-list { display: flex; flex-direction: column; gap: 7px; }
+    .eq-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .eq-row.total {
+      background: var(--primary-soft);
+      border-color: #6ee7b7;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--primary-dark);
+    }
+    .eq-row .val { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .eq-row .val.neg { color: var(--danger); }
+    .eq-row .val.pos { color: var(--primary); }
+
+    /* Progress bar */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary-light), var(--primary));
+      transition: width 0.4s ease;
+    }
+    .bar-fill.amber { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .bar-fill.red { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+    /* Lists */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .li-main { min-width: 0; flex: 1; }
+    .li-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .li-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .li-right { text-align: left; flex: 0 0 auto; }
+    .li-amt { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Vendor cards */
+    .vendor-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+    }
+    .vendor-card.due-high { border-right-color: var(--danger); }
+    .vendor-card.cash { border-right-color: var(--blue); }
+    .vc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .vc-name { font-size: 14px; font-weight: 800; }
+    .vc-due { font-size: 16px; font-weight: 900; color: var(--danger); white-space: nowrap; }
+    .vc-due.zero { color: var(--primary); }
+    .vc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+
+    /* Action buttons */
+    .btn-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .btn-cta:active { transform: scale(0.98); }
+    .btn-cta.primary { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; box-shadow: 0 4px 12px rgba(4,120,87,0.22); }
+    .btn-cta.amber { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+    .btn-cta.disabled { background: #e2e8f0; color: #94a3b8; pointer-events: none; }
+
+    .mini-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .mini-btn.wa { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .mini-btn.call { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+
+    /* Search input */
+    .search-box {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: var(--surface-2);
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: var(--primary); background: #fff; }
+
+    /* Alert Banner */
+    .alert-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #92400e;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 6px 4px;
+      font-family: inherit;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn .n-ico { font-size: 18px; line-height: 1.1; }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    /* SVG chart */
+    .chart-wrap { width: 100%; overflow: hidden; }
+    .chart-svg { width: 100%; height: 158px; display: block; }
+
+    /* Lock / Loading States */
+    .center-screen {
+      max-width: 440px;
+      margin: 48px auto;
+      padding: 28px 20px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .center-screen .big-ico { font-size: 46px; margin-bottom: 10px; }
+    .center-screen h2 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+    .center-screen p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+
+    .hidden { display: none !important; }
+    .tab-pane { display: none; animation: fadeIn 0.18s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 8px; }
+    .footer-note { text-align: center; color: var(--muted); font-size: 11px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="top-row">
+        <div class="brand-wrap">
+          <img src="logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
+          <div style="min-width:0">
+            <div class="brand-title">لوحة قيادة صيدلية د/ إسراء سعيد</div>
+            <div class="brand-sub">
+              <span id="openDot" class="pulse-dot"></span>
+              <span id="openLabel">جارٍ الاتصال...</span>
+            </div>
+          </div>
+        </div>
+        <button id="btnRefresh" class="btn-refresh" onclick="loadDashboard(true)">
+          <span class="ico">🔄</span>
+          <span>تحديث</span>
+        </button>
+      </div>
+      <div class="meta-strip">
+        <span class="m-pill" id="pillUpdated">⏱️ جاري التحميل...</span>
+        <span class="m-pill" id="pillSalesDate">📅 —</span>
+        <span class="m-pill hidden" id="pillCashier">👤 —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Loading Screen -->
+    <section id="viewLoading" class="center-screen">
+      <div class="big-ico">⏳</div>
+      <h2>جارٍ تحميل لوحة القيادة المباشرة...</h2>
+      <p>يتم جلب أحدث لقطة مشفّرة ومحمية لبيانات الصيدلية.</p>
+    </section>
+
+    <!-- Lock / Unauthorized Screen -->
+    <section id="viewLocked" class="center-screen hidden">
+      <div class="big-ico">🔒</div>
+      <h2>لوحة خاصة بمالك الصيدلية فقط</h2>
+      <p id="lockReason">هذه الصفحة محمية بمفتاح خاص ولا تعرض أي أرقام بدون إذن. افتحها من بوت التيليجرام عبر زر <b>«📊 الداشبورد المباشر»</b> لمرة واحدة، وبعدها يمكنك تثبيتها على الشاشة الرئيسية للموبايل.</p>
+      <button class="btn-cta primary" onclick="clearKeyAndRetry()">إعادة المحاولة</button>
+    </section>
+
+    <!-- Main Authenticated Content -->
+    <div id="viewMain" class="hidden">
+
+      <!-- TAB 1: Today & Profit -->
+      <section id="tab-today" class="tab-pane active">
+        <div id="unclosedAlert" class="alert-box hidden"></div>
+
+        <!-- Hero Today Sales Card -->
+        <div class="card card-hero">
+          <div class="hero-label">
+            <span>💰 صافي مبيعات الكاش اليوم</span>
+            <span id="todayClosedBadge" class="badge white">⏳ مفتوح</span>
+          </div>
+          <div class="hero-val"><span id="vTodayCash">0</span> <small>ج.م</small></div>
+          <div class="hero-grid">
+            <div class="hero-mini">
+              <div class="k">🧾 الفواتير</div>
+              <div class="v" id="vTodayBills">0</div>
+            </div>
+            <div class="hero-mini">
+              <div class="k">💳 آجل اليوم</div>
+              <div class="v" id="vTodayCredit">0 ج</div>
+            </div>
+            <div class="hero-mini">
+              <div class="k">📥 توريدات</div>
+              <div class="v" id="vTodayCols">0 ج</div>
+            </div>
+          </div>
+          <div class="hero-grid" style="margin-top:6px">
+            <div class="hero-mini">
+              <div class="k">📌 معلق اليوم</div>
+              <div class="v" id="vTodaySusp">0 ج</div>
+            </div>
+            <div class="hero-mini">
+              <div class="k">↩️ مرتجعات</div>
+              <div class="v" id="vTodayRet">0 ج</div>
+            </div>
+            <div class="hero-mini">
+              <div class="k">📦 المتاح بالرف</div>
+              <div class="v" id="vAvailSku">0 صنف</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Trend SVG Chart -->
+        <div class="card">
+          <div class="card-title">
+            <span>📈 مبيعات الكاش — آخر 7 أيام</span>
+            <span class="sub" id="vTrendAvg">المتوسط: —</span>
+          </div>
+          <div class="chart-wrap" id="trendChart"></div>
+        </div>
+
+        <!-- Today's Cashiers -->
+        <div class="card">
+          <div class="card-title">
+            <span>👥 حركة الكاشير اليوم</span>
+            <span class="sub" id="vCashiersSub">—</span>
+          </div>
+          <div id="cashiersList"></div>
+        </div>
+
+        <!-- Month Profit 3-Step Equation -->
+        <div class="card">
+          <div class="card-title">
+            <span>📊 أرباح الشهر (<span id="vMonthLabel">—</span>)</span>
+            <span class="badge green" id="vNetMarginBadge">هامش —%</span>
+          </div>
+          <div class="eq-list" id="profitEq"></div>
+        </div>
+
+        <!-- Actual Closing Drawer Cash & Transfers -->
+        <div class="card">
+          <div class="card-title">
+            <span>💵 الكاش الفعلي المُحصّل في الشهر</span>
+            <span class="sub" id="vClosedDaysBadge">—</span>
+          </div>
+          <div class="kpi-grid-2" id="actualCashGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Vendors & Net Worth -->
+      <section id="tab-vendors" class="tab-pane">
+        <div class="card card-hero" style="background:linear-gradient(135deg,#1e3a8a 0%,#0369a1 100%)">
+          <div class="hero-label">
+            <span>🏦 إجمالي المستحق للمخازن الآن</span>
+            <span class="badge white" id="vVendCountBadge">0 مخزن</span>
+          </div>
+          <div class="hero-val"><span id="vTotalDue">0</span> <small>ج.م</small></div>
+          <div class="hero-grid">
+            <div class="hero-mini">
+              <div class="k">🗓️ مخازن الأجل</div>
+              <div class="v" id="vCreditDue">0 ج</div>
+            </div>
+            <div class="hero-mini">
+              <div class="k">🛒 مشتريات الشهر</div>
+              <div class="v" id="vMonthPurch">0 ج</div>
+            </div>
+            <div class="hero-mini">
+              <div class="k">💸 سدادات الشهر</div>
+              <div class="v" id="vMonthPaid">0 ج</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🗓️ مخازن الحساب المفتوح (الأجل)</span>
+            <span class="sub">تحديث تلقائي</span>
+          </div>
+          <div id="creditVendorsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>💵 مخازن السداد الفوري (كاش)</span>
+            <span class="sub" id="vCashDueSub">—</span>
+          </div>
+          <div id="cashVendorsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>💎 صافي الموقف المالي للصيدلية (Net Worth)</span>
+            <span class="sub">لحظي</span>
+          </div>
+          <div class="eq-list" id="netWorthEq"></div>
+        </div>
+
+        <div class="card" id="recentPaymentsCard">
+          <div class="card-title">
+            <span>🧾 آخر سدادات المخازن هذا الشهر</span>
+            <span class="sub" id="vPayCntSub">0</span>
+          </div>
+          <div id="recentPaymentsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Credit Cohort & Suspended -->
+      <section id="tab-credit" class="tab-pane">
+        <div class="card">
+          <div class="card-title">
+            <span>🎯 رادار تحصيل الآجل الشهري</span>
+            <span class="badge blue" id="vCohortLabel">—</span>
+          </div>
+          <div class="kpi-grid-3" id="cohortKpis"></div>
+          <div style="margin-top:10px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
+              <span>نسبة التحصيل</span>
+              <span id="vCohortPctTxt">0%</span>
+            </div>
+            <div class="bar-track"><div id="vCohortBar" class="bar-fill" style="width:0%"></div></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" id="cohortChips"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📋 عملاء لم يورّدوا أو توريد جزئي</span>
+            <span class="sub" id="vUnpaidSub">0 عميل</span>
+          </div>
+          <input type="search" id="creditSearch" class="search-box" placeholder="🔍 ابحث باسم العميل..." oninput="renderUnpaidList()" />
+          <div id="unpaidCustomersList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📌 الفواتير المعلّقة المفتوحة</span>
+            <span class="badge amber" id="vSuspTotalBadge">0 ج</span>
+          </div>
+          <div id="suspendedList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Shortages, Orders & AI Assistant -->
+      <section id="tab-ops" class="tab-pane">
+        <div class="card">
+          <div class="card-title">
+            <span>📦 النواقص وموزّع الطلبيات الذكي</span>
+            <span class="badge red" id="vZeroBadge">0 صفر رصيد</span>
+          </div>
+          <div class="kpi-grid-3" id="shortageKpis"></div>
+          <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px">
+            <a id="btnOrderToday" href="#" target="_blank" class="btn-cta primary">📲 فتح موزّع طلبية اليوم (واتساب المخازن)</a>
+            <a id="btnOrderCarry" href="#" target="_blank" class="btn-cta amber">📋 فتح موزّع الأصناف الساقطة من الطلبيات</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🔴 أبرز الأصناف صفر رصيد الآن</span>
+            <span class="sub">أول 10 أصناف</span>
+          </div>
+          <div id="topZeroList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🤖 مساعد العملاء الذكي (AI لايف)</span>
+            <span class="badge green" id="vAiCostBadge">$0.00</span>
+          </div>
+          <div class="kpi-grid-3" id="aiKpis"></div>
+          <div style="margin-top:12px">
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:5px;color:var(--danger)">🔍 رادار الطلب المفقود (عملاء سألوا عنه)</div>
+            <div id="aiMissingList"></div>
+          </div>
+          <div style="margin-top:12px">
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:5px;color:var(--primary-dark)">🔥 أكثر الأصناف استفساراً على الموقع</div>
+            <div id="aiTopProductsList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📸 آخر فواتير شراء بوت الموظفين</span>
+            <span class="sub">آخر 6 فواتير</span>
+          </div>
+          <div id="staffInvoicesList"></div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        🔒 اتصال خاص ومشفّر — يتحدث تلقائياً من جهاز الصيدلية كل 30 دقيقة<br />
+        <span id="footerVersion">e-Stock Helper v2.25.0</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Fixed Bottom 4-Tab Bar -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="today" onclick="switchTab('today', this)">
+        <span class="n-ico">💰</span>
+        <span>اليوم والأرباح</span>
+      </button>
+      <button class="nav-btn" data-tab="vendors" onclick="switchTab('vendors', this)">
+        <span class="n-ico">🏦</span>
+        <span>المخازن</span>
+      </button>
+      <button class="nav-btn" data-tab="credit" onclick="switchTab('credit', this)">
+        <span class="n-ico">💳</span>
+        <span>الآجل</span>
+      </button>
+      <button class="nav-btn" data-tab="ops" onclick="switchTab('ops', this)">
+        <span class="n-ico">⚡</span>
+        <span>النواقص وAI</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const WORKER_URL = "https://esraa-pharmacy-ai.esraa-pharmacy98.workers.dev";
+    const KEY_STORAGE = "esraa_owner_dash_key_v1";
+    let _dashData = null;
+    let _aiStats = null;
+    let _updatedTs = 0;
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtMoney(n, decimals = 0) {
+      const v = Number(n || 0);
+      return v.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function extractAndSaveKey() {
+      let key = "";
+      try {
+        const hash = window.location.hash || "";
+        const m = hash.match(/[#&]?k=([A-Za-z0-9_-]{16,64})/);
+        if (m && m[1]) {
+          key = m[1];
+          localStorage.setItem(KEY_STORAGE, key);
+          // Clean the secret out of the address bar immediately
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } else {
+          key = localStorage.getItem(KEY_STORAGE) || "";
+        }
+      } catch (_) {}
+      return key.trim();
+    }
+
+    function clearKeyAndRetry() {
+      try { localStorage.removeItem(KEY_STORAGE); } catch (_) {}
+      location.reload();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      const pane = document.getElementById("tab-" + tabId);
+      if (pane) pane.classList.add("active");
+      if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showLocked(msg) {
+      document.getElementById("viewLoading").classList.add("hidden");
+      document.getElementById("viewMain").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("viewLocked").classList.remove("hidden");
+      if (msg) document.getElementById("lockReason").innerHTML = msg;
+      document.getElementById("openDot").classList.add("closed");
+      document.getElementById("openLabel").textContent = "مغلق — يلزم مفتاح المالك";
+    }
+
+    function formatAge(sec) {
+      if (sec < 60) return "الآن";
+      const mins = Math.floor(sec / 60);
+      if (mins < 60) return `منذ ${mins} د`;
+      const hrs = Math.floor(mins / 60);
+      const remM = mins % 60;
+      return remM ? `منذ ${hrs} س و${remM} د` : `منذ ${hrs} ساعة`;
+    }
+
+    function updateRelativeAge() {
+      if (!_updatedTs) return;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const age = Math.max(0, nowSec - _updatedTs);
+      const pill = document.getElementById("pillUpdated");
+      const timeAr = _dashData?.meta?.generated_time_ar || "";
+      pill.textContent = `⏱️ ${formatAge(age)}${timeAr ? " (" + timeAr + ")" : ""}`;
+      pill.classList.toggle("warn", age > 3600);
+    }
+
+    async function loadDashboard(isManual = false) {
+      const btn = document.getElementById("btnRefresh");
+      if (isManual) btn.classList.add("spinning");
+
+      const key = extractAndSaveKey();
+      if (!key) {
+        btn.classList.remove("spinning");
+        showLocked();
+        return;
+      }
+
+      try {
+        const res = await fetch(WORKER_URL + "/api/owner-dashboard", {
+          method: "GET",
+          headers: { "X-Dash-Key": key },
+          cache: "no-store",
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          btn.classList.remove("spinning");
+          showLocked("مفتاح الدخول غير صالح أو تم تجديده. افتح اللوحة مرة أخرى من زر <b>«📊 الداشبورد المباشر»</b> في بوت التيليجرام.");
+          return;
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const data = await res.json();
+        if (!data || !data.ok || !data.payload) throw new Error("بيانات غير مكتملة");
+
+        _dashData = data.payload;
+        _aiStats = data.aiStats || null;
+        _updatedTs = Number(data.updatedTs || Math.floor(Date.now() / 1000));
+
+        renderAll();
+        document.getElementById("viewLoading").classList.add("hidden");
+        document.getElementById("viewLocked").classList.add("hidden");
+        document.getElementById("viewMain").classList.remove("hidden");
+        document.getElementById("bottomNav").classList.remove("hidden");
+      } catch (err) {
+        if (!_dashData) {
+          showLocked("تعذر الاتصال بالسحابة حالياً (" + esc(err.message) + "). تأكد من الإنترنت واضغط إعادة المحاولة.");
+        }
+      } finally {
+        btn.classList.remove("spinning");
+      }
+    }
+
+    function renderAll() {
+      const d = _dashData;
+      const meta = d.meta || {};
+      const td = d.today || {};
+      const pf = d.profit || {};
+      const vd = d.vendors || {};
+      const cr = d.credit || {};
+      const op = d.operations || {};
+
+      // Header
+      const dot = document.getElementById("openDot");
+      dot.classList.toggle("closed", !meta.is_open);
+      document.getElementById("openLabel").textContent = meta.open_label || "—";
+      document.getElementById("pillSalesDate").textContent = "📅 " + (td.sales_date_ar || meta.generated_date_ar || "—");
+      const pillC = document.getElementById("pillCashier");
+      if (meta.active_user) {
+        pillC.textContent = "👤 " + meta.active_user;
+        pillC.classList.remove("hidden");
+      } else {
+        pillC.classList.add("hidden");
+      }
+      document.getElementById("footerVersion").textContent = `e-Stock Helper v${meta.version || "2.25.0"} — صيدلية د/ إسراء سعيد`;
+      updateRelativeAge();
+
+      // --- TAB 1: Today & Profit ---
+      const unclosed = td.unclosed_days || [];
+      const uAlert = document.getElementById("unclosedAlert");
+      if (unclosed.length > 0) {
+        const names = unclosed.slice(0, 3).map((x) => `${x.sales_date_ar} (${fmtMoney(x.net_cash)} ج)`).join(" • ");
+        uAlert.innerHTML = `⚠️ <b>تنبيه تقفيل الدرج:</b> يوجد <b>${unclosed.length}</b> يوم غير مقفّل بعد: ${esc(names)}`;
+        uAlert.classList.remove("hidden");
+      } else {
+        uAlert.classList.add("hidden");
+      }
+
+      document.getElementById("vTodayCash").textContent = fmtMoney(td.net_cash_sales, 0);
+      document.getElementById("todayClosedBadge").textContent = td.is_closed ? "✅ تم التقفيل" : "⏳ يوم مفتوح";
+      document.getElementById("vTodayBills").textContent = `${td.total_day_bills_count || 0} فاتورة`;
+      document.getElementById("vTodayCredit").textContent = `${fmtMoney(td.credit_sales_total)} ج`;
+      document.getElementById("vTodayCols").textContent = `${fmtMoney(td.credit_collections)} ج`;
+      document.getElementById("vTodaySusp").textContent = `${fmtMoney(td.suspended_sales_total)} ج`;
+      document.getElementById("vTodayRet").textContent = `${fmtMoney(td.cash_returns)} ج`;
+      document.getElementById("vAvailSku").textContent = `${fmtMoney(meta.available_products)} صنف`;
+
+      renderTrendChart(td.trend || []);
+      renderCashiers(td.cashiers || [], td.net_cash_sales || 0);
+      renderProfit(td.month_label_ar || "", pf);
+
+      // --- TAB 2: Vendors & Net Worth ---
+      renderVendors(vd, pf.net_worth || {});
+
+      // --- TAB 3: Credit Cohort & Suspended ---
+      renderCreditAndSuspended(cr);
+
+      // --- TAB 4: Shortages, Orders, AI & Staff ---
+      renderOperations(op, _aiStats);
+    }
+
+    function renderTrendChart(trend) {
+      const el = document.getElementById("trendChart");
+      if (!trend.length) {
+        el.innerHTML = '<div class="empty-note">لا توجد بيانات مبيعات متاحة.</div>';
+        return;
+      }
+      const vals = trend.map((x) => Number(x.net_cash || 0));
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      document.getElementById("vTrendAvg").textContent = `المتوسط: ${fmtMoney(avg)} ج/يوم`;
+
+      const maxV = Math.max(100, ...vals);
+      const W = 360, H = 154, padTop = 24, padBot = 26, barGap = 10;
+      const count = trend.length;
+      const barW = Math.floor((W - barGap * (count + 1)) / count);
+      const usableH = H - padTop - padBot;
+
+      let bars = "";
+      trend.forEach((pt, idx) => {
+        const v = Number(pt.net_cash || 0);
+        const h = Math.max(4, Math.round((v / maxV) * usableH));
+        const x = barGap + idx * (barW + barGap);
+        const y = padTop + (usableH - h);
+        const isLast = idx === count - 1;
+        const fill = isLast ? "#047857" : "#6ee7b7";
+        const lbl = v >= 1000 ? (v / 1000).toFixed(1) + "k" : String(Math.round(v));
+        bars += `
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="7" fill="${fill}" />
+          <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${isLast ? "#064e3b" : "#475569"}">${esc(lbl)}</text>
+          <text x="${x + barW / 2}" y="${H - 7}" text-anchor="middle" font-size="10.5" font-weight="${isLast ? "800" : "600"}" fill="${isLast ? "#047857" : "#64748b"}">${esc(pt.label)}</text>
+        `;
+      });
+
+      const avgY = padTop + (usableH - Math.round((avg / maxV) * usableH));
+      el.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          <line x1="8" y1="${avgY}" x2="${W - 8}" y2="${avgY}" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="1.2" />
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderCashiers(cashiers, totalCash) {
+      const el = document.getElementById("cashiersList");
+      document.getElementById("vCashiersSub").textContent = `${cashiers.length} كاشير`;
+      if (!cashiers.length) {
+        el.innerHTML = '<div class="empty-note">لا توجد فواتير مسجّلة اليوم حتى الآن.</div>';
+        return;
+      }
+      const maxC = Math.max(1, ...cashiers.map((c) => Number(c.net_cash || 0)));
+      el.innerHTML = cashiers.map((c) => {
+        const pct = Math.min(100, Math.round((Number(c.net_cash || 0) / maxC) * 100));
+        return `
+          <div style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+              <span style="font-weight:700">👤 ${esc(c.name)} <span style="font-size:11px;color:var(--muted)">(${c.bills} فاتورة)</span></span>
+              <span style="font-weight:800;color:var(--primary-dark)">${fmtMoney(c.net_cash)} ج</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProfit(monthLabel, pf) {
+      const pnl = pf.pnl || {};
+      const cash = pf.cash || {};
+      document.getElementById("vMonthLabel").textContent = monthLabel || "الشهر الحالي";
+      document.getElementById("vNetMarginBadge").textContent = `صافي ${pnl.net_margin_pct || 0}%`;
+
+      document.getElementById("profitEq").innerHTML = `
+        <div class="eq-row">
+          <span>① إجمالي المبيعات <small style="color:var(--muted)">(كاش ${fmtMoney(pnl.cash_visa_sales)} + آجل ${fmtMoney(pnl.credit_sales)})</small></span>
+          <span class="val">${fmtMoney(pnl.realized_sales)} ج</span>
+        </div>
+        <div class="eq-row">
+          <span>② تكلفة البضاعة المباعة <small style="color:var(--muted)">(دقة ${pnl.exact_coverage_pct || 0}%)</small></span>
+          <span class="val neg">− ${fmtMoney(pnl.cogs)} ج</span>
+        </div>
+        <div class="eq-row">
+          <span>③ مجمل الربح <span class="badge green">${pnl.gross_margin_pct || 0}%</span></span>
+          <span class="val pos">${fmtMoney(pnl.gross_profit)} ج</span>
+        </div>
+        <div class="eq-row">
+          <span>④ مصروفات الشهر</span>
+          <span class="val neg">− ${fmtMoney(pnl.expenses)} ج</span>
+        </div>
+        <div class="eq-row total">
+          <span>✅ صافي الربح التقديري</span>
+          <span class="val">${fmtMoney(pnl.net_profit)} ج</span>
+        </div>
+      `;
+
+      document.getElementById("vClosedDaysBadge").textContent = `${cash.closed_days_cnt || 0} يوم مقفّل`;
+      document.getElementById("actualCashGrid").innerHTML = `
+        <div class="kpi-box green">
+          <div class="lbl">💵 كاش الدرج الفعلي</div>
+          <div class="num">${fmtMoney(cash.drawer_cash)} ج</div>
+          <div class="hint">من التقفيل الفعلي (${cash.closed_days_cnt || 0} يوم)</div>
+        </div>
+        <div class="kpi-box blue">
+          <div class="lbl">📲 تحويلات ومحافظ</div>
+          <div class="num">${fmtMoney(cash.wallet_transfers)} ج</div>
+          <div class="hint">إنستاباي وفودافون كاش</div>
+        </div>
+        <div class="kpi-box ${cash.unclosed_days_cnt > 0 ? "amber" : ""}">
+          <div class="lbl">⏳ أيام لم تُقفل (${cash.unclosed_days_cnt || 0})</div>
+          <div class="num">${fmtMoney(cash.unclosed_fallback_cash)} ج</div>
+          <div class="hint">تقدير تلقائي من e-Stock</div>
+        </div>
+        <div class="kpi-box green">
+          <div class="lbl">🏦 إجمالي الداخل الفعلي</div>
+          <div class="num">${fmtMoney(cash.total_cash_in)} ج</div>
+          <div class="hint">درج + تحويلات + غير مقفل</div>
+        </div>
+      `;
+    }
+
+    function renderVendors(vd, nw) {
+      const tot = vd.totals || {};
+      const creditList = vd.credit || [];
+      const cashList = vd.cash || [];
+      document.getElementById("vTotalDue").textContent = fmtMoney(tot.total_due, 0);
+      document.getElementById("vCreditDue").textContent = `${fmtMoney(tot.credit_due)} ج`;
+      document.getElementById("vMonthPurch").textContent = `${fmtMoney(tot.month_net_purchases)} ج`;
+      document.getElementById("vMonthPaid").textContent = `${fmtMoney(tot.month_paid)} ج`;
+      document.getElementById("vVendCountBadge").textContent = `${creditList.length + cashList.length} مخزن`;
+
+      document.getElementById("creditVendorsList").innerHTML = creditList.length
+        ? creditList.map((v) => {
+            const cycleBadge = v.cycle && v.cycle.cycle_day
+              ? `<span class="badge blue">🗓️ تقفيل يوم ${v.cycle.cycle_day}${v.cycle.days_left != null ? ` (باقي ${v.cycle.days_left} يوم)` : ""}</span>`
+              : "";
+            return `
+              <div class="vendor-card ${v.due > 5000 ? "due-high" : ""}">
+                <div class="vc-top">
+                  <div>
+                    <div class="vc-name">${esc(v.name)}</div>
+                    <div style="margin-top:3px">${cycleBadge}</div>
+                  </div>
+                  <div class="vc-due ${v.due <= 0.5 ? "zero" : ""}">${fmtMoney(v.due)} ج</div>
+                </div>
+                <div class="vc-meta">
+                  <span>بداية: <b>${fmtMoney(v.opening)}</b></span>
+                  <span>• مشتريات: <b>+${fmtMoney(v.purchases)}</b> (${v.purchases_cnt})</span>
+                  ${v.returns > 0 ? `<span>• مرتجع: <b>-${fmtMoney(v.returns)}</b></span>` : ""}
+                  ${v.payments > 0 ? `<span>• مسدد: <b>-${fmtMoney(v.payments)}</b></span>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")
+        : '<div class="empty-note">لا توجد مخازن أجل مسجلة.</div>';
+
+      document.getElementById("vCashDueSub").textContent = tot.cash_due > 0.5 ? `متبقي: ${fmtMoney(tot.cash_due)} ج` : "كلها متصفّرة ✅";
+      document.getElementById("cashVendorsList").innerHTML = cashList.length
+        ? cashList.map((v) => `
+            <div class="list-item">
+              <div class="li-main">
+                <div class="li-title">${esc(v.name)}</div>
+                <div class="li-sub">مشتريات: ${fmtMoney(v.purchases)} ج (${v.purchases_cnt} فاتورة) • آخر حركة: ${esc(v.last_activity_ar || "—")}</div>
+              </div>
+              <div class="li-right">
+                <div class="li-amt" style="color:${v.due > 0.5 ? "var(--danger)" : "var(--primary)"}">${v.due > 0.5 ? fmtMoney(v.due) + " ج" : "0 ج ✅"}</div>
+              </div>
+            </div>
+          `).join("")
+        : '<div class="empty-note">لا توجد حركات كاش بعد.</div>';
+
+      // Net Worth
+      document.getElementById("netWorthEq").innerHTML = `
+        <div class="eq-row">
+          <span>📦 بضاعة الرف بالتكلفة <small style="color:var(--muted)">(بيع ${fmtMoney(nw.shelf_sell)} ج • ${fmtMoney(nw.sku_cnt)} صنف)</small></span>
+          <span class="val pos">+ ${fmtMoney(nw.shelf_cost)} ج</span>
+        </div>
+        <div class="eq-row">
+          <span>💳 لنا عند عملاء الآجل <small style="color:var(--muted)">(${nw.customers_cnt || 0} عميل)</small></span>
+          <span class="val pos">+ ${fmtMoney(nw.customers_receivable)} ج</span>
+        </div>
+        <div class="eq-row">
+          <span>📌 متبقي الفواتير المعلّقة <small style="color:var(--muted)">(${nw.suspended_cnt || 0} فاتورة)</small></span>
+          <span class="val pos">+ ${fmtMoney(nw.suspended_remaining)} ج</span>
+        </div>
+        <div class="eq-row">
+          <span>🏦 علينا للمخازن</span>
+          <span class="val neg">− ${fmtMoney(nw.vendors_payable)} ج</span>
+        </div>
+        <div class="eq-row total">
+          <span>💎 صافي قيمة الصيدلية الآن</span>
+          <span class="val">${fmtMoney(nw.net_worth)} ج</span>
+        </div>
+      `;
+
+      // Recent payments
+      const pays = vd.recent_payments || [];
+      document.getElementById("vPayCntSub").textContent = `${pays.length} عملية`;
+      document.getElementById("recentPaymentsList").innerHTML = pays.length
+        ? pays.map((p) => `
+            <div class="list-item">
+              <div class="li-main">
+                <div class="li-title">${esc(p.vendor)}</div>
+                <div class="li-sub">${esc(p.date)} • ${esc(p.method)}</div>
+              </div>
+              <div class="li-right"><div class="li-amt" style="color:var(--primary)">${fmtMoney(p.amount)} ج</div></div>
+            </div>
+          `).join("")
+        : '<div class="empty-note">لم يتم تسجيل سدادات مخازن في هذا الشهر بعد.</div>';
+    }
+
+    function renderCreditAndSuspended(cr) {
+      const co = cr.cohort || {};
+      const s = co.summary || {};
+      document.getElementById("vCohortLabel").textContent = `${co.credit_month_label || ""} ← ${co.collection_month_label || ""}`;
+
+      document.getElementById("cohortKpis").innerHTML = `
+        <div class="kpi-box">
+          <div class="lbl">آجل الشهر السابق</div>
+          <div class="num">${fmtMoney(s.total_credit)}</div>
+          <div class="hint">ج.م</div>
+        </div>
+        <div class="kpi-box green">
+          <div class="lbl">المُحصّل حتى الآن</div>
+          <div class="num">${fmtMoney(s.total_collected)}</div>
+          <div class="hint">ج.م</div>
+        </div>
+        <div class="kpi-box red">
+          <div class="lbl">الفجوة المتبقية</div>
+          <div class="num">${fmtMoney(s.remaining_gap)}</div>
+          <div class="hint">ج.م</div>
+        </div>
+      `;
+
+      const pct = Math.min(100, Number(s.collection_pct || 0));
+      document.getElementById("vCohortPctTxt").textContent = `${pct.toFixed(1)}%`;
+      const bar = document.getElementById("vCohortBar");
+      bar.style.width = pct + "%";
+      bar.className = "bar-fill " + (pct >= 70 ? "" : pct >= 40 ? "amber" : "red");
+
+      document.getElementById("cohortChips").innerHTML = `
+        <span class="badge red">🔴 لم يورّدوا: ${s.unpaid_cnt || 0}</span>
+        <span class="badge amber">🟡 توريد جزئي: ${s.partial_cnt || 0}</span>
+        <span class="badge green">🟢 مسدّدين: ${s.paid_cnt || 0}</span>
+      `;
+
+      renderUnpaidList();
+
+      // Open Suspended Bills
+      const sb = cr.suspended || {};
+      document.getElementById("vSuspTotalBadge").textContent = `${sb.count || 0} فاتورة • ${fmtMoney(sb.total_remaining)} ج`;
+      const sItems = sb.items || [];
+      document.getElementById("suspendedList").innerHTML = sItems.length
+        ? sItems.map((b) => `
+            <div class="list-item">
+              <div class="li-main">
+                <div class="li-title">${esc(b.person)} <span class="badge gray">#${b.id}</span></div>
+                <div class="li-sub">منذ ${b.age_days} يوم (${esc(b.date)}) • الإجمالي ${fmtMoney(b.total)} ج${b.emp ? " • " + esc(b.emp) : ""}</div>
+              </div>
+              <div class="li-right">
+                <div class="li-amt" style="color:var(--amber)">${fmtMoney(b.remaining)} ج</div>
+              </div>
+            </div>
+          `).join("")
+        : '<div class="empty-note">لا توجد فواتير معلّقة مفتوحة حالياً 🎉</div>';
+    }
+
+    function normalizeEgyptWa(phone) {
+      let digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("01") && digits.length === 11) return "2" + digits;
+      if (digits.startsWith("20") && digits.length === 12) return digits;
+      return digits;
+    }
+
+    function renderUnpaidList() {
+      const list = _dashData?.credit?.cohort?.unpaid || [];
+      const q = (document.getElementById("creditSearch")?.value || "").trim().toLowerCase();
+      const filtered = q ? list.filter((c) => c.name.toLowerCase().includes(q)) : list;
+      document.getElementById("vUnpaidSub").textContent = `${filtered.length} عميل`;
+
+      const el = document.getElementById("unpaidCustomersList");
+      if (!filtered.length) {
+        el.innerHTML = '<div class="empty-note">لا يوجد عملاء مطابقون للبحث.</div>';
+        return;
+      }
+
+      el.innerHTML = filtered.map((c) => {
+        const badgeCls = c.status === "unpaid" ? "red" : "amber";
+        const waNum = normalizeEgyptWa(c.mobile);
+        const waMsg = encodeURIComponent(
+          `السلام عليكم أستاذ/ ${c.name}، تحياتنا من صيدلية د/ إسراء سعيد 🌿. تذكير لطيف بالحساب الآجل الحالي (${fmtMoney(c.balance)} ج.م). نتشرف بتواصلكم في أي وقت.`
+        );
+        const actions = waNum
+          ? `<div class="mini-actions">
+               <a class="mini-btn wa" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">📲 واتساب</a>
+               <a class="mini-btn call" href="tel:${esc(c.mobile)}">📞 اتصال</a>
+             </div>`
+          : "";
+        return `
+          <div class="list-item" style="align-items:flex-start">
+            <div class="li-main">
+              <div class="li-title">${esc(c.name)} <span class="badge ${badgeCls}">${esc(c.status_ar)}</span></div>
+              <div class="li-sub">آجل الشهر: ${fmtMoney(c.credit)} ج • ورّد: ${fmtMoney(c.paid)} ج • الرصيد الكلي: <b>${fmtMoney(c.balance)} ج</b></div>
+              ${actions}
+            </div>
+            <div class="li-right">
+              <div class="li-amt" style="color:var(--danger)">${fmtMoney(c.gap)} ج</div>
+              <div style="font-size:10.5px;color:var(--muted)">متبقي</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderOperations(op, ai) {
+      const sh = op.shortages || {};
+      document.getElementById("vZeroBadge").textContent = `${sh.zero || 0} صفر رصيد`;
+      document.getElementById("shortageKpis").innerHTML = `
+        <div class="kpi-box red">
+          <div class="lbl">إجمالي النواقص</div>
+          <div class="num">${sh.total || 0}</div>
+          <div class="hint">صنف</div>
+        </div>
+        <div class="kpi-box amber">
+          <div class="lbl">نواقص اليوم</div>
+          <div class="num">${sh.today || 0}</div>
+          <div class="hint">صنف</div>
+        </div>
+        <div class="kpi-box blue">
+          <div class="lbl">ساقط من طلبيات</div>
+          <div class="num">${sh.carryover || 0}</div>
+          <div class="hint">صنف</div>
+        </div>
+      `;
+
+      const bToday = document.getElementById("btnOrderToday");
+      if (sh.order_today_url) {
+        bToday.href = sh.order_today_url;
+        bToday.classList.remove("disabled");
+      } else {
+        bToday.href = "#";
+        bToday.classList.add("disabled");
+      }
+
+      const bCarry = document.getElementById("btnOrderCarry");
+      if (sh.order_carryover_url) {
+        bCarry.href = sh.order_carryover_url;
+        bCarry.classList.remove("disabled");
+      } else {
+        bCarry.href = "#";
+        bCarry.classList.add("disabled");
+      }
+
+      const topZero = sh.top_zero || [];
+      document.getElementById("topZeroList").innerHTML = topZero.length
+        ? topZero.map((it) => `
+            <div class="list-item">
+              <div class="li-main">
+                <div class="li-title">${esc(it.name)}</div>
+                <div class="li-sub"><span class="badge gray">${esc(it.source)}</span></div>
+              </div>
+              <div class="li-right"><div class="li-amt">${fmtMoney(it.price)} ج</div></div>
+            </div>
+          `).join("")
+        : '<div class="empty-note">لا توجد أصناف صفر رصيد حالياً 🎉</div>';
+
+      // AI Customer Assistant Stats
+      if (ai) {
+        const t = ai.today || {};
+        const m = ai.month || {};
+        document.getElementById("vAiCostBadge").textContent = `$${Number(m.costUsd || 0).toFixed(2)} / $${Number(ai.monthlyCapUsd || 4.5).toFixed(2)}`;
+        document.getElementById("aiKpis").innerHTML = `
+          <div class="kpi-box green">
+            <div class="lbl">اليوم</div>
+            <div class="num">${t.messages || 0}</div>
+            <div class="hint">${t.uniqueUsers || 0} عميل • ${t.images || 0} صورة</div>
+          </div>
+          <div class="kpi-box blue">
+            <div class="lbl">هذا الشهر</div>
+            <div class="num">${m.messages || 0}</div>
+            <div class="hint">${m.uniqueUsers || 0} عميل • ${m.images || 0} صورة</div>
+          </div>
+          <div class="kpi-box">
+            <div class="lbl">الإجمالي الكلي</div>
+            <div class="num">${ai.allTime?.messages || 0}</div>
+            <div class="hint">${ai.allTime?.uniqueUsers || 0} عميل</div>
+          </div>
+        `;
+
+        const miss = ai.missingDemand || [];
+        document.getElementById("aiMissingList").innerHTML = miss.length
+          ? miss.slice(0, 6).map((x) => `
+              <div class="list-item">
+                <div class="li-main"><div class="li-title">${esc(x.raw_query)}</div></div>
+                <div class="li-right"><span class="badge red">${x.ask_count} مرة</span></div>
+              </div>
+            `).join("")
+          : '<div class="empty-note">لا يوجد طلب مفقود مسجّل بعد.</div>';
+
+        const tops = ai.topProducts || [];
+        document.getElementById("aiTopProductsList").innerHTML = tops.length
+          ? tops.slice(0, 5).map((x) => `
+              <div class="list-item">
+                <div class="li-main"><div class="li-title">${esc(x.product_name)}</div></div>
+                <div class="li-right"><span class="badge green">${x.hit_count} بحث</span></div>
+              </div>
+            `).join("")
+          : '<div class="empty-note">لا توجد استفسارات أصناف بعد.</div>';
+      } else {
+        document.getElementById("aiKpis").innerHTML = '<div class="empty-note" style="grid-column:1/-1">إحصائيات المساعد الذكي غير متاحة مؤقتاً.</div>';
+      }
+
+      // Staff Purchase Bot Invoices
+      const invs = op.staff_invoices || [];
+      document.getElementById("staffInvoicesList").innerHTML = invs.length
+        ? invs.map((iv) => {
+            const st = iv.status === "done" || iv.linked_id ? ["green", "تمت المراجعة"] : iv.status === "failed" ? ["red", "خطأ"] : ["amber", iv.status || "قيد الانتظار"];
+            return `
+              <div class="list-item">
+                <div class="li-main">
+                  <div class="li-title">${esc(iv.vendor)} <span class="badge ${st[0]}">${esc(st[1])}</span></div>
+                  <div class="li-sub">فاتورة #${esc(iv.bill_no)} • ${esc(iv.staff || "موظف")} • ${esc(iv.created_at)}</div>
+                </div>
+                <div class="li-right"><div class="li-amt">${iv.total ? fmtMoney(iv.total) + " ج" : "—"}</div></div>
+              </div>
+            `;
+          }).join("")
+        : '<div class="empty-note">لا توجد فواتير شراء مصوّرة مؤخراً.</div>';
+    }
+
+    // Init + live relative timer + auto-refresh every 5 minutes
+    loadDashboard(false);
+    setInterval(updateRelativeAge, 30000);
+    setInterval(() => {
+      if (document.visibilityState === "visible" && _dashData) loadDashboard(false);
+    }, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
