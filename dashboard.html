@@ -440,6 +440,101 @@
 
     .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 8px; }
     .footer-note { text-align: center; color: var(--muted); font-size: 11px; margin-top: 8px; }
+
+    /* Remote Daily Closing Card (v2.26.0) */
+    .close-toggle-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1.5px solid #6ee7b7;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      cursor: pointer;
+      text-align: right;
+    }
+    .close-toggle-bar:active { transform: scale(0.99); }
+    .close-body { margin-top: 12px; }
+    .close-field { margin-bottom: 10px; }
+    .close-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .close-input, .close-select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+    }
+    .close-input:focus, .close-select:focus { border-color: var(--primary); background: #fff; }
+    .close-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .exp-row {
+      display: grid;
+      grid-template-columns: 1fr 92px 34px;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .exp-del {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-add-exp {
+      background: var(--surface-2);
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      width: 100%;
+    }
+    .recon-box {
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin: 12px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+    }
+    .recon-box.ok { background: #ecfdf5; border-color: #34d399; color: #065f46; }
+    .recon-box.bad { background: #fef2f2; border-color: #f87171; color: #991b1b; }
+    .pending-strip {
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-top: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #bae6fd;
+      background: #e0f2fe;
+      color: #075985;
+    }
+    .pending-strip.applied { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .pending-strip.rejected { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
   </style>
 </head>
 <body>
@@ -528,6 +623,56 @@
               <div class="k">📦 المتاح بالرف</div>
               <div class="v" id="vAvailSku">0 صنف</div>
             </div>
+          </div>
+        </div>
+
+        <!-- Remote Daily / Shift Closing Card (v2.26.0) -->
+        <div class="card" id="remoteClosingCard" style="padding:10px 12px">
+          <button type="button" class="close-toggle-bar" onclick="toggleClosingPanel()">
+            <span>🔐 تقفيل الشيفت / اليوم من الموبايل</span>
+            <span id="closeToggleArrow">▼ افتح</span>
+          </button>
+          <div id="pendingClosingBanner"></div>
+          <div id="closePanelBody" class="close-body hidden">
+            <div class="close-field">
+              <label for="closeDaySelect">📅 اختر يوم التقفيل</label>
+              <select id="closeDaySelect" class="close-select" onchange="onClosingDayChange()"></select>
+            </div>
+
+            <div class="kpi-grid-2" style="margin-bottom:10px" id="closeSysSummary"></div>
+
+            <div class="close-grid-2">
+              <div class="close-field">
+                <label for="inpDrawerCash">💵 كاش الدرج الفعلي</label>
+                <input id="inpDrawerCash" type="number" step="0.01" inputmode="decimal" class="close-input" placeholder="0" oninput="recalcClosingLive()" />
+              </div>
+              <div class="close-field">
+                <label for="inpWallet">📲 تحويلات / إنستاباي</label>
+                <input id="inpWallet" type="number" step="0.01" inputmode="decimal" class="close-input" placeholder="0" oninput="recalcClosingLive()" />
+              </div>
+            </div>
+
+            <div class="close-field">
+              <label for="inpCreditCol">📥 توريدات الآجل اليومية (تلقائي من e-Stock)</label>
+              <input id="inpCreditCol" type="number" step="0.01" inputmode="decimal" class="close-input" placeholder="0" oninput="recalcClosingLive()" />
+            </div>
+
+            <div class="close-field">
+              <label>🧾 مصروفات اليوم من الدرج (اختياري)</label>
+              <div id="closeExpensesWrap"></div>
+              <button type="button" class="btn-add-exp" onclick="addClosingExpenseRow()">➕ إضافة بند مصروف</button>
+            </div>
+
+            <div class="close-field">
+              <label for="inpCloseNotes">📝 ملاحظات التقفيل</label>
+              <input id="inpCloseNotes" type="text" class="close-input" style="font-size:13px;font-weight:600" placeholder="ملاحظات إضافية..." />
+            </div>
+
+            <div id="closeReconBox" class="recon-box">أدخل كاش الدرج الفعلي لحساب المطابقة...</div>
+
+            <button id="btnSubmitClosing" type="button" class="btn-cta primary disabled" onclick="submitRemoteClosing()">
+              ✅ اعتماد وحفظ التقفيل الآن
+            </button>
           </div>
         </div>
 
@@ -742,7 +887,10 @@
     const KEY_STORAGE = "esraa_owner_dash_key_v1";
     let _dashData = null;
     let _aiStats = null;
+    let _pendingClosings = [];
     let _updatedTs = 0;
+    let _closingDayInit = false;
+    let _closingPollTimer = null;
 
     function esc(s) {
       return String(s == null ? "" : s)
@@ -850,6 +998,7 @@
 
         _dashData = data.payload;
         _aiStats = data.aiStats || null;
+        _pendingClosings = Array.isArray(data.pendingClosings) ? data.pendingClosings : [];
         _updatedTs = Number(data.updatedTs || Math.floor(Date.now() / 1000));
 
         renderAll();
@@ -895,7 +1044,10 @@
       const uAlert = document.getElementById("unclosedAlert");
       if (unclosed.length > 0) {
         const names = unclosed.slice(0, 3).map((x) => `${x.sales_date_ar} (${fmtMoney(x.net_cash)} ج)`).join(" • ");
-        uAlert.innerHTML = `⚠️ <b>تنبيه تقفيل الدرج:</b> يوجد <b>${unclosed.length}</b> يوم غير مقفّل بعد: ${esc(names)}`;
+        uAlert.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span>⚠️ <b>تنبيه تقفيل الدرج:</b> يوجد <b>${unclosed.length}</b> يوم غير مقفّل: ${esc(names)}</span>
+          <button type="button" class="mini-btn" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;cursor:pointer" onclick="openClosingForDate('${esc(unclosed[0].sales_date)}')">🔐 قفل الآن</button>
+        </div>`;
         uAlert.classList.remove("hidden");
       } else {
         uAlert.classList.add("hidden");
@@ -913,6 +1065,7 @@
       renderTrendChart(td.trend || []);
       renderCashiers(td.cashiers || [], td.net_cash_sales || 0);
       renderProfit(td.month_label_ar || "", pf);
+      renderClosingPanel();
 
       // --- TAB 2: Vendors & Net Worth ---
       renderVendors(vd, pf.net_worth || {});
@@ -1349,6 +1502,249 @@
             `;
           }).join("")
         : '<div class="empty-note">لا توجد فواتير شراء مصوّرة مؤخراً.</div>';
+    }
+
+    // -------------------- Remote Mobile Daily Closing (v2.26.0) --------------------
+
+    function _getClosingDays() {
+      const td = _dashData?.today || {};
+      if (Array.isArray(td.closing_days) && td.closing_days.length) return td.closing_days;
+      return [{
+        sales_date: td.sales_date || "",
+        sales_date_ar: td.sales_date_ar || "اليوم",
+        system_net_cash_sales: Number(td.net_cash_sales || 0),
+        system_credit_collections: Number(td.credit_collections || 0),
+        cash_bills_count: Number(td.cash_bills_count || 0),
+        auto_notes: "",
+        is_closed: Boolean(td.is_closed),
+        existing_closing: null,
+      }];
+    }
+
+    function toggleClosingPanel(forceOpen) {
+      const body = document.getElementById("closePanelBody");
+      const arr = document.getElementById("closeToggleArrow");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : body.classList.contains("hidden");
+      body.classList.toggle("hidden", !shouldOpen);
+      arr.textContent = shouldOpen ? "▲ إغلاق" : "▼ افتح";
+      if (shouldOpen) recalcClosingLive();
+    }
+
+    function openClosingForDate(sdate) {
+      toggleClosingPanel(true);
+      const sel = document.getElementById("closeDaySelect");
+      if (sel && sdate) {
+        sel.value = sdate;
+        onClosingDayChange();
+      }
+      document.getElementById("remoteClosingCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderPendingBanner() {
+      const el = document.getElementById("pendingClosingBanner");
+      if (!el) return;
+      if (!_pendingClosings.length) {
+        el.innerHTML = "";
+        return;
+      }
+      const latest = _pendingClosings[0];
+      if (latest.status === "pending") {
+        el.innerHTML = `<div class="pending-strip">⏳ <b>تقفيل يوم ${esc(latest.sales_date)} محفوظ في السحابة</b> — جاري المزامنة مع جهاز الصيدلية وتحديث شيت الإكسيل (لو الجهاز مقفول هيتحفظ أوتوماتيك أول ما يفتح!)</div>`;
+      } else if (latest.status === "applied") {
+        el.innerHTML = `<div class="pending-strip applied">✅ <b>${esc(latest.result_message || ("تم حفظ تقفيل يوم " + latest.sales_date + " وتحديث شيت الإكسيل"))}</b> (${esc((latest.processed_at || "").slice(11, 16))})</div>`;
+      } else if (latest.status === "rejected") {
+        el.innerHTML = `<div class="pending-strip rejected">❌ <b>لم يُحفظ تقفيل يوم ${esc(latest.sales_date)}:</b> ${esc(latest.result_message || "يوجد عجز في الدرج")}</div>`;
+      } else {
+        el.innerHTML = "";
+      }
+    }
+
+    function renderClosingPanel() {
+      renderPendingBanner();
+      const days = _getClosingDays();
+      const sel = document.getElementById("closeDaySelect");
+      if (!sel) return;
+      const prevVal = sel.value;
+      sel.innerHTML = days.map((d, idx) => {
+        const tag = d.is_closed ? "✅ مقفّل (تعديل)" : "⏳ غير مقفّل";
+        const prefix = idx === 0 ? "اليوم — " : "";
+        return `<option value="${esc(d.sales_date)}">${esc(prefix + d.sales_date_ar)} (${tag})</option>`;
+      }).join("");
+      if (prevVal && days.some((d) => d.sales_date === prevVal)) {
+        sel.value = prevVal;
+      }
+      if (!_closingDayInit) {
+        _closingDayInit = true;
+        onClosingDayChange();
+      } else {
+        // Refresh system summary numbers without clobbering what user is typing
+        const curDay = days.find((d) => d.sales_date === sel.value) || days[0];
+        renderClosingSysSummary(curDay);
+        recalcClosingLive();
+      }
+    }
+
+    function renderClosingSysSummary(day) {
+      const box = document.getElementById("closeSysSummary");
+      if (!box || !day) return;
+      box.innerHTML = `
+        <div class="kpi-box green">
+          <div class="lbl">صافي كاش e-Stock</div>
+          <div class="num">${fmtMoney(day.system_net_cash_sales, 2)} ج</div>
+          <div class="hint">${day.cash_bills_count || 0} فاتورة كاش</div>
+        </div>
+        <div class="kpi-box blue">
+          <div class="lbl">توريدات آجل e-Stock</div>
+          <div class="num">${fmtMoney(day.system_credit_collections, 2)} ج</div>
+          <div class="hint">${day.is_closed ? "تم التقفيل مسبقاً ✅" : "لم يُقفل بعد ⏳"}</div>
+        </div>
+      `;
+    }
+
+    function onClosingDayChange() {
+      const days = _getClosingDays();
+      const sel = document.getElementById("closeDaySelect");
+      const day = days.find((d) => d.sales_date === sel.value) || days[0];
+      if (!day) return;
+      renderClosingSysSummary(day);
+
+      const ex = day.existing_closing;
+      document.getElementById("inpDrawerCash").value = ex ? ex.drawer_cash : "";
+      document.getElementById("inpWallet").value = ex ? ex.wallet_instapay : "";
+      document.getElementById("inpCreditCol").value = ex ? ex.daily_credit_collection : (day.system_credit_collections || 0);
+      document.getElementById("inpCloseNotes").value = ex ? (ex.notes || "") : (day.auto_notes || "");
+
+      const wrap = document.getElementById("closeExpensesWrap");
+      wrap.innerHTML = "";
+      if (ex && Array.isArray(ex.expenses) && ex.expenses.length) {
+        ex.expenses.forEach((e) => addClosingExpenseRow(e.description || "", e.amount || ""));
+      }
+      recalcClosingLive();
+    }
+
+    function addClosingExpenseRow(desc = "", amt = "") {
+      const wrap = document.getElementById("closeExpensesWrap");
+      const row = document.createElement("div");
+      row.className = "exp-row";
+      row.innerHTML = `
+        <input type="text" class="close-input exp-desc" style="font-size:13px;font-weight:600" placeholder="بيان المصروف (كهرباء، أكياس...)" value="${esc(desc)}" />
+        <input type="number" step="0.01" inputmode="decimal" class="close-input exp-amt" placeholder="المبلغ" value="${esc(amt)}" oninput="recalcClosingLive()" />
+        <button type="button" class="exp-del" onclick="this.parentElement.remove();recalcClosingLive()">×</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function _collectExpenses() {
+      const out = [];
+      document.querySelectorAll("#closeExpensesWrap .exp-row").forEach((row) => {
+        const desc = (row.querySelector(".exp-desc")?.value || "").trim();
+        const amt = parseFloat(row.querySelector(".exp-amt")?.value || "0") || 0;
+        if (amt > 0) out.push({ description: desc || "مصروف", amount: Number(amt.toFixed(2)) });
+      });
+      return out;
+    }
+
+    function recalcClosingLive() {
+      const days = _getClosingDays();
+      const sel = document.getElementById("closeDaySelect");
+      const day = days.find((d) => d.sales_date === sel?.value) || days[0];
+      if (!day) return;
+
+      const sysCash = Number(day.system_net_cash_sales || 0);
+      const rawDrawer = document.getElementById("inpDrawerCash").value;
+      const drawer = parseFloat(rawDrawer || "0") || 0;
+      const wallet = parseFloat(document.getElementById("inpWallet").value || "0") || 0;
+      const credCol = parseFloat(document.getElementById("inpCreditCol").value || "0") || 0;
+      const exps = _collectExpenses();
+      const expTotal = exps.reduce((s, e) => s + e.amount, 0);
+
+      const accounted = Number(((drawer + wallet + expTotal) - credCol).toFixed(2));
+      const diff = Number((accounted - sysCash).toFixed(2));
+      const box = document.getElementById("closeReconBox");
+      const btn = document.getElementById("btnSubmitClosing");
+
+      if (rawDrawer === "" && wallet === 0 && expTotal === 0) {
+        box.className = "recon-box";
+        box.innerHTML = `المطلوب تغطيته: <b>${fmtMoney(sysCash, 2)} ج</b> — أدخل كاش الدرج الفعلي لحساب المطابقة.`;
+        btn.classList.add("disabled");
+        return;
+      }
+
+      const eqSummary = `<div style="font-size:11.5px;opacity:0.85;margin-top:3px">المُحصّل (${fmtMoney(accounted, 2)} ج) = درج ${fmtMoney(drawer, 2)} + تحويلات ${fmtMoney(wallet, 2)} + مصروفات ${fmtMoney(expTotal, 2)} − توريدات ${fmtMoney(credCol, 2)}</div>`;
+      if (diff < -0.005) {
+        box.className = "recon-box bad";
+        box.innerHTML = `🔴 <b>يوجد عجز بقيمة ${fmtMoney(Math.abs(diff), 2)} ج!</b> لا يمكن الحفظ قبل ضبط العجز.${eqSummary}`;
+        btn.classList.add("disabled");
+      } else if (diff > 0.005) {
+        box.className = "recon-box ok";
+        box.innerHTML = `🟢 <b>مطابق بزيادة +${fmtMoney(diff, 2)} ج</b> — جاهز للحفظ!${eqSummary}`;
+        btn.classList.remove("disabled");
+      } else {
+        box.className = "recon-box ok";
+        box.innerHTML = `✅ <b>مطابق تماماً (فرق 0.00 ج)</b> — جاهز للحفظ!${eqSummary}`;
+        btn.classList.remove("disabled");
+      }
+    }
+
+    async function submitRemoteClosing() {
+      const btn = document.getElementById("btnSubmitClosing");
+      if (btn.classList.contains("disabled")) return;
+      const key = extractAndSaveKey();
+      if (!key) return;
+
+      const sel = document.getElementById("closeDaySelect");
+      const salesDate = sel.value;
+      const payload = {
+        sales_date: salesDate,
+        drawer_cash: parseFloat(document.getElementById("inpDrawerCash").value || "0") || 0,
+        wallet_instapay: parseFloat(document.getElementById("inpWallet").value || "0") || 0,
+        daily_credit_collection: parseFloat(document.getElementById("inpCreditCol").value || "0") || 0,
+        expenses: _collectExpenses(),
+        notes: (document.getElementById("inpCloseNotes").value || "").trim(),
+      };
+
+      btn.classList.add("disabled");
+      btn.textContent = "⏳ جاري إرسال التقفيل...";
+
+      try {
+        const res = await fetch(WORKER_URL + "/api/owner-closing", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Dash-Key": key },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || ("HTTP " + res.status));
+        }
+
+        _pendingClosings.unshift({
+          request_id: data.requestId,
+          sales_date: salesDate,
+          status: "pending",
+          result_message: "",
+          created_at: data.createdAt || "",
+        });
+        renderPendingBanner();
+        toggleClosingPanel(false);
+        btn.textContent = "✅ اعتماد وحفظ التقفيل الآن";
+
+        // Poll every 4s (up to 6 times / 24s) so user watches it confirm live when PC is online!
+        let tries = 0;
+        if (_closingPollTimer) clearInterval(_closingPollTimer);
+        _closingPollTimer = setInterval(async () => {
+          tries++;
+          await loadDashboard(false);
+          const cur = _pendingClosings.find((x) => x.request_id === data.requestId);
+          if ((cur && cur.status !== "pending") || tries >= 6) {
+            clearInterval(_closingPollTimer);
+            _closingPollTimer = null;
+          }
+        }, 4000);
+      } catch (err) {
+        alert("تعذر إرسال التقفيل: " + (err.message || err));
+        btn.classList.remove("disabled");
+        btn.textContent = "✅ اعتماد وحفظ التقفيل الآن";
+      }
     }
 
     // Init + live relative timer + auto-refresh every 5 minutes
