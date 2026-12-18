@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="تصوير الفواتير" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>تصوير الفواتير — صيدلية د/ إسراء سعيد</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-light: #10b981;
+      --primary-soft: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --radius: 18px;
+      --shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px 12px;
+      box-shadow: 0 3px 14px rgba(6, 78, 59, 0.24);
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-row { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.2; }
+    .topbar p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; font-weight: 600; }
+
+    .container { max-width: 560px; margin: 0 auto; padding: 14px 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 13.5px; font-weight: 800; color: var(--muted);
+      margin: 0 0 9px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Staff Selector */
+    .staff-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .staff-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: #334155;
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-family: inherit;
+      font-size: 14px; font-weight: 800;
+      cursor: pointer;
+    }
+    .staff-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    /* Stitch Banner */
+    .stitch-banner {
+      background: var(--amber-soft);
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px; font-weight: 800;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .stitch-banner.show { display: flex; }
+    .stitch-cancel {
+      border: none; background: #fff; color: #92400e;
+      border-radius: 8px; padding: 5px 10px;
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Capture Buttons */
+    .capture-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 9px; }
+    .btn-cam {
+      height: 58px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .btn-gal {
+      height: 58px;
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer;
+    }
+    .btn-cam:active, .btn-gal:active, .btn-send:active { transform: scale(0.98); }
+
+    /* Thumbnails */
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .page-tile {
+      position: relative;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      aspect-ratio: 3 / 4;
+    }
+    .page-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .page-badge {
+      position: absolute; top: 7px; right: 7px;
+      background: rgba(6, 78, 59, 0.9); color: #fff;
+      font-size: 11.5px; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px;
+    }
+    .page-del {
+      position: absolute; top: 7px; left: 7px;
+      width: 28px; height: 28px; border-radius: 50%;
+      border: none; background: rgba(220, 38, 38, 0.92); color: #fff;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-warn {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(217, 119, 6, 0.94); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 4px 6px; text-align: center;
+    }
+    .page-ok {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(16, 185, 129, 0.92); color: #fff;
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    }
+    .page-size {
+      position: absolute; bottom: 6px; left: 6px;
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 7px;
+      direction: ltr;
+    }
+
+    /* Optional hints */
+    .hint-toggle {
+      margin-top: 10px;
+      background: none; border: none; color: var(--muted);
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; padding: 4px 0;
+    }
+    .hint-box { display: none; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-top: 6px; }
+    .hint-box.open { display: grid; }
+    .hint-inp {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 8px 10px; font-family: inherit; font-size: 13.5px; font-weight: 700;
+      outline: none;
+    }
+    .hint-inp:focus { border-color: var(--primary); }
+
+    /* Main Submit Button */
+    .btn-send {
+      width: 100%;
+      height: 56px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      font-family: inherit;
+      font-size: 17px; font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(4, 120, 87, 0.30);
+    }
+    .btn-send:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    /* Live Status Tracker */
+    .status-card {
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 2px solid var(--blue);
+      background: var(--blue-soft);
+      display: none;
+    }
+    .status-card.show { display: block; }
+    .status-card.done { border-color: var(--primary-light); background: var(--primary-soft); }
+    .status-card.needs_pages { border-color: var(--danger); background: var(--danger-soft); }
+    .status-card.duplicate { border-color: var(--amber); background: var(--amber-soft); }
+    .status-card.error { border-color: var(--danger); background: var(--danger-soft); }
+
+    .st-head { font-size: 16px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+    .st-body { font-size: 13.5px; font-weight: 700; color: #1e293b; line-height: 1.65; }
+    .st-bar { height: 7px; background: rgba(255,255,255,0.65); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .st-fill { height: 100%; width: 25%; background: var(--blue); border-radius: 999px; transition: width 0.35s ease; }
+    .status-card.done .st-fill { width: 100%; background: var(--primary); }
+    .status-card.needs_pages .st-fill, .status-card.error .st-fill { width: 100%; background: var(--danger); }
+
+    .st-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .st-btn {
+      flex: 1; min-width: 140px; height: 44px;
+      border-radius: 12px; border: none;
+      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .st-btn.primary { background: var(--primary); color: #fff; }
+    .st-btn.danger { background: var(--danger); color: #fff; }
+    .st-btn.ghost { background: #fff; color: #334155; border: 1.5px solid var(--border); }
+
+    /* Recent History */
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .hist-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .hist-main { min-width: 0; flex: 1; }
+    .hist-title { font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .hist-pill {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .hist-pill.done { background: var(--primary-soft); color: var(--primary-dark); }
+    .hist-pill.needs_pages, .hist-pill.error { background: var(--danger-soft); color: var(--danger); }
+    .hist-pill.pending { background: var(--blue-soft); color: #0369a1; }
+    .hist-pill.duplicate { background: var(--amber-soft); color: #92400e; }
+    .hist-add-btn {
+      border: 1.5px solid var(--danger); background: #fff; color: var(--danger);
+      border-radius: 9px; padding: 4px 8px; font-family: inherit; font-size: 11.5px;
+      font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+
+    .auth-err {
+      max-width: 440px; margin: 70px auto; background: #fff;
+      border: 1.5px solid #fecaca; border-radius: 20px; padding: 26px 20px; text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      z-index: 100; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; transition: transform 0.25s ease;
+      max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.err { background: var(--danger); }
+    .toast.ok { background: var(--primary-dark); }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    .pulsing { animation: pulse 1.2s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div id="authErr" class="auth-err" style="display:none;">
+    <div style="font-size:48px;margin-bottom:8px;">🔒</div>
+    <h2 style="margin:0 0 8px;color:var(--danger);font-size:19px;">الرابط محتاج تفعيل</h2>
+    <p style="margin:0;color:var(--muted);font-size:14px;font-weight:600;line-height:1.6;">
+      افتحي رابط <b>كاميرا الفواتير</b> من بوت التليجرام مرة واحدة بس وبعدها هيشتغل معاكي علطول من أيقونة الشاشة الرئيسية!
+    </p>
+  </div>
+
+  <div id="mainApp" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand-icon">📸</div>
+        <div>
+          <h1>تصوير الفواتير السريع</h1>
+          <p>صوّري الصفحات ودوسي «ابعت وعلّق» — الباقي تلقائي!</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Live Status Tracker Card -->
+      <section id="statusCard" class="status-card">
+        <div class="st-head" id="stHead">⏳ جاري التحضير...</div>
+        <div class="st-body" id="stBody"></div>
+        <div class="st-bar"><div id="stFill" class="st-fill"></div></div>
+        <div class="st-actions" id="stActions"></div>
+      </section>
+
+      <!-- Stitch Banner (when adding a missing page to an existing invoice) -->
+      <div id="stitchBanner" class="stitch-banner">
+        <span id="stitchTxt">🔗 بتضيفي صفحة لنفس الفاتورة</span>
+        <button type="button" class="stitch-cancel" id="cancelStitchBtn">إلغاء</button>
+      </div>
+
+      <!-- Staff Picker -->
+      <section class="card" style="padding:11px 13px;">
+        <div class="card-title" style="margin-bottom:7px;"><span>👤 مين بتصوّر الفاتورة؟</span></div>
+        <div class="staff-row" id="staffRow">
+          <button type="button" class="staff-btn" data-name="ملك">ملك</button>
+          <button type="button" class="staff-btn" data-name="سلمى">سلمى</button>
+          <button type="button" class="staff-btn" data-name="أسماء">أسماء</button>
+        </div>
+      </section>
+
+      <!-- Capture & Preview -->
+      <section class="card">
+        <div class="card-title">
+          <span id="pagesTitle">📄 صفحات الفاتورة (0)</span>
+          <button type="button" id="clearPagesBtn" style="display:none;border:none;background:none;color:var(--danger);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">مسح الكل</button>
+        </div>
+
+        <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none;" />
+        <input type="file" id="galInput" accept="image/*" multiple style="display:none;" />
+
+        <div class="capture-grid">
+          <button type="button" class="btn-cam" id="openCamBtn">📷 صوّري صفحة 1</button>
+          <button type="button" class="btn-gal" id="openGalBtn">🖼️ من الاستوديو</button>
+        </div>
+
+        <div id="pagesGrid" class="pages-grid"></div>
+
+        <button type="button" class="hint-toggle" id="hintToggle">➕ إضافة اسم المخزن أو الرقم (اختياري)</button>
+        <div class="hint-box" id="hintBox">
+          <input type="text" id="vendorHint" class="hint-inp" placeholder="المخزن (اختياري)" />
+          <input type="text" id="billHint" class="hint-inp" inputmode="numeric" placeholder="رقم الفاتورة" />
+        </div>
+
+        <button type="button" class="btn-send" id="sendBtn" disabled>⚡ ابعت وعلّق الفاتورة</button>
+      </section>
+
+      <!-- Today's History -->
+      <section class="card">
+        <div class="card-title">
+          <span>📋 آخر الفواتير المرسلة</span>
+          <button type="button" id="refreshHistBtn" style="border:none;background:none;color:var(--primary);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">🔄 تحديث</button>
+        </div>
+        <div id="histList" style="color:var(--muted);font-size:13px;font-weight:700;">جاري التحميل...</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_WORKER_URL = "https://esraa-pharmacy-ai.esraa-pharmacy98.workers.dev";
+    let WORKER_URL = DEFAULT_WORKER_URL;
+    let SCANNER_KEY = "";
+    let STAFF_NAME = localStorage.getItem("esraa_inv_staff") || "سلمى";
+    let PAGES = []; // [{ id, dataUrl, b64, kb, warn, ok }]
+    let STITCH_AUDIT_ID = 0;
+    let STITCH_LABEL = "";
+    let ACTIVE_JOB_ID = "";
+    let POLL_TIMER = null;
+    let IS_BUSY = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(msg, type = "") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (type ? " " + type : "");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = "toast"; }, 3000);
+    }
+
+    function apiHeaders() {
+      return { "Content-Type": "application/json", "X-Scanner-Key": SCANNER_KEY };
+    }
+
+    function setStaff(name) {
+      STAFF_NAME = name;
+      try { localStorage.setItem("esraa_inv_staff", name); } catch (_) {}
+      document.querySelectorAll(".staff-btn").forEach((b) => b.classList.toggle("active", b.dataset.name === name));
+    }
+
+    function setStitchMode(auditId, label) {
+      STITCH_AUDIT_ID = Number(auditId || 0);
+      STITCH_LABEL = String(label || "");
+      const ban = $("stitchBanner");
+      if (STITCH_AUDIT_ID > 0) {
+        $("stitchTxt").textContent = `🔗 إضافة صفحة مكملة للفاتورة: ${STITCH_LABEL || "#" + STITCH_AUDIT_ID}`;
+        ban.classList.add("show");
+      } else {
+        ban.classList.remove("show");
+      }
+      renderPages();
+    }
+
+    // Fast on-device image compression + Laplacian sharpness & brightness check
+    function analyzeAndCompressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة الصورة"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("صيغة الصورة غير مدعومة"));
+          img.onload = () => {
+            // 1. Quality check on compact 320px canvas
+            let warn = "";
+            try {
+              const sw = 320;
+              const sh = Math.max(120, Math.round((img.height / Math.max(1, img.width)) * sw));
+              const qc = document.createElement("canvas");
+              qc.width = sw; qc.height = sh;
+              const qctx = qc.getContext("2d");
+              qctx.drawImage(img, 0, 0, sw, sh);
+              const data = qctx.getImageData(0, 0, sw, sh).data;
+              const gray = new Float32Array(sw * sh);
+              let sumLum = 0;
+              for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+                const g = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+                gray[i] = g;
+                sumLum += g;
+              }
+              const avgLum = sumLum / gray.length;
+              // Laplacian edge variance
+              let lapSum = 0, lapSq = 0, cnt = 0;
+              for (let y = 1; y < sh - 1; y += 2) {
+                for (let x = 1; x < sw - 1; x += 2) {
+                  const idx = y * sw + x;
+                  const lap = -4 * gray[idx] + gray[idx - 1] + gray[idx + 1] + gray[idx - sw] + gray[idx + sw];
+                  lapSum += lap;
+                  lapSq += lap * lap;
+                  cnt++;
+                }
+              }
+              const mean = lapSum / Math.max(1, cnt);
+              const variance = lapSq / Math.max(1, cnt) - mean * mean;
+              if (avgLum < 62) {
+                warn = "🌑 مظلمة — زوّدي الإضاءة";
+              } else if (variance < 85) {
+                warn = "⚠️ مهزوزة — يفضّل إعادتها";
+              }
+            } catch (_) {}
+
+            // 2. High-clarity JPEG compression (<= 1600px & guaranteed <= 650KB for D1 safety)
+            let maxDim = 1600;
+            let qual = 0.80;
+            const c = document.createElement("canvas");
+            const ctx = c.getContext("2d");
+            let dataUrl = "";
+            let b64 = "";
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              c.width = Math.max(1, Math.round(img.width * scale));
+              c.height = Math.max(1, Math.round(img.height * scale));
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              dataUrl = c.toDataURL("image/jpeg", qual);
+              b64 = dataUrl.split(",")[1] || "";
+              if (b64.length <= 780000) break;
+              maxDim = Math.round(maxDim * 0.82);
+              qual = Math.max(0.58, qual - 0.10);
+            }
+            const kb = Math.round((b64.length * 0.75) / 1024);
+            resolve({ id: Math.random().toString(36).slice(2, 9), dataUrl, b64, kb, warn });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFilesSelected(fileList) {
+      if (!fileList || !fileList.length) return;
+      const avail = 8 - PAGES.length;
+      if (avail <= 0) { showToast("الحد الأقصى 8 صفحات للفاتورة الواحدة", "err"); return; }
+      const files = Array.from(fileList).slice(0, avail);
+      showToast("جاري تجهيز الصورة وفحص الوضوح...", "");
+      for (const f of files) {
+        try {
+          const item = await analyzeAndCompressImage(f);
+          PAGES.push(item);
+          if (item.warn) showToast(`صفحة ${PAGES.length}: ${item.warn}`, "err");
+        } catch (err) {
+          showToast(err.message || "تعذر قراءة الصورة", "err");
+        }
+      }
+      renderPages();
+    }
+
+    function removePage(idx) {
+      PAGES.splice(idx, 1);
+      renderPages();
+    }
+
+    function renderPages() {
+      const n = PAGES.length;
+      $("pagesTitle").textContent = `📄 صفحات الفاتورة (${n})`;
+      $("clearPagesBtn").style.display = n > 0 ? "inline-block" : "none";
+      $("openCamBtn").textContent = n === 0 ? "📷 صوّري صفحة 1" : `📷 + صوّري صفحة ${n + 1}`;
+      const btn = $("sendBtn");
+      btn.disabled = IS_BUSY || n === 0;
+      if (!IS_BUSY) {
+        btn.textContent = STITCH_AUDIT_ID > 0
+          ? `🔗 أضيفي ${n > 1 ? n + " صفحات" : "الصفحة"} لنفس الفاتورة`
+          : (n === 0 ? "⚡ ابعت وعلّق الفاتورة" : `⚡ ابعت وعلّق (${n} ${n === 1 ? "صفحة" : "صفحات"})`);
+      }
+
+      $("pagesGrid").innerHTML = PAGES.map((p, i) => `
+        <div class="page-tile">
+          <img src="${p.dataUrl}" alt="صفحة ${i + 1}" />
+          <span class="page-badge">صفحة ${i + 1}</span>
+          <button type="button" class="page-del" onclick="removePage(${i})">✕</button>
+          ${p.warn
+            ? `<div class="page-warn">${escHtml(p.warn)}</div>`
+            : `<span class="page-ok">✓ واضحة</span><span class="page-size">${p.kb}KB</span>`
+          }
+        </div>
+      `).join("");
+    }
+
+    function renderStatusCard(job) {
+      const card = $("statusCard");
+      const head = $("stHead");
+      const body = $("stBody");
+      const fill = $("stFill");
+      const acts = $("stActions");
+      if (!job) { card.className = "status-card"; return; }
+
+      const st = job.status || "queued";
+      const r = job.result || {};
+      let cls = "status-card show";
+      let pct = 30;
+      let actionsHtml = "";
+
+      if (st === "uploading") {
+        head.innerHTML = `<span class="pulsing">📤 ${escHtml(job.stage_text || "جاري رفع الصفحات...")}</span>`;
+        body.textContent = "استني لحظة ومتقفليش الصفحة لحد ما الرفع يخلص.";
+        pct = 20;
+      } else if (st === "queued") {
+        head.innerHTML = `<span class="pulsing">⏳ وصلت لجهاز الصيدلية...</span>`;
+        body.textContent = job.stage_text || "ثواني وهيبدأ الذكاء الاصطناعي يقرأ الأصناف.";
+        pct = 38;
+      } else if (st === "processing" || st === "parsing") {
+        head.innerHTML = `<span class="pulsing">🧠 جاري قراءة الأصناف...</span>`;
+        body.textContent = job.stage_text || "ثواني قليلة وبنقرأ كل سطر بدقة عالية.";
+        pct = 65;
+      } else if (st === "hanging") {
+        head.innerHTML = `<span class="pulsing">⚡ جاري التعليق في e-Stock...</span>`;
+        body.textContent = job.stage_text || "بنطابق الأصناف ونعلّق الفاتورة جاهزة.";
+        pct = 86;
+      } else if (st === "done") {
+        cls += " done";
+        pct = 100;
+        const stitchedTag = r.stitched ? " • 🔗 <b>تم الدمج تلقائياً</b>" : "";
+        const chkTxt = r.checksum_ok
+          ? `🟢 الإجمالي مطابق للورقة (<b>${Number(r.net_total || 0).toLocaleString("en-US")} ج</b>)`
+          : `🟡 راجعي الإجمالي: الورقة <b>${Number(r.net_total || 0).toLocaleString("en-US")} ج</b> vs السطور <b>${Number(r.lines_sum || 0).toLocaleString("en-US")} ج</b>`;
+        head.innerHTML = `✅ الفاتورة اتعلّقت جاهزة في e-Stock!`;
+        body.innerHTML =
+          `• المخزن: <b>${escHtml(r.vendor_name || "—")}</b> | رقم الفاتورة: <b>#${escHtml(r.bill_number || "—")}</b>${stitchedTag}<br>` +
+          `• رقم التعليق في e-Stock: <b>#${escHtml(r.temp_purchase_id || "—")}</b> (${escHtml(r.item_count || 0)} صنف)<br>` +
+          `• ${chkTxt}<br>` +
+          (Number(r.review_count || 0) > 0 ? `• 🟡 أصناف للمراجعة السريعة: <b>${r.review_count}</b><br>` : "") +
+          (Number(r.unmatched_count || 0) > 0 ? `• ❗ أصناف تضاف يدوياً: <b>${r.unmatched_count}</b><br>` : "") +
+          `<div style="margin-top:6px;color:var(--primary-dark);">افتحي e-Stock ← الفواتير المعلّقة ← راجعي ودوسي <b>حفظ</b>!</div>`;
+        actionsHtml = `<button type="button" class="st-btn primary" onclick="startNewInvoice()">📸 صوّري فاتورة جديدة</button>`;
+      } else if (st === "needs_pages") {
+        cls += " needs_pages";
+        pct = 100;
+        head.innerHTML = `🔴 الفاتورة ناقصة صفحة!`;
+        body.innerHTML =
+          `• المخزن: <b>${escHtml(r.vendor_name || "—")}</b> | رقم: <b>#${escHtml(r.bill_number || "—")}</b><br>` +
+          `• ${escHtml(r.missing_page_reason || job.stage_text || "صوّري باقي الصفحات عشان نكمّل نفس الفاتورة!")}<br>` +
+          `<span style="color:var(--danger);">معلّقناش الفاتورة ناقصة عشان الرصيد ما يتلخبطش.</span>`;
+        const aid = Number(r.audit_id || 0);
+        const lbl = `${r.vendor_name || "فاتورة"} #${r.bill_number || aid}`;
+        if (aid > 0) {
+          actionsHtml = `<button type="button" class="st-btn danger" onclick="attachMissingPages(${aid}, '${escHtml(lbl).replace(/'/g, "\\'")}')">📷 صوّري باقي الصفحات</button>`;
+        }
+        actionsHtml += `<button type="button" class="st-btn ghost" onclick="forceHangLast(${aid})">علّقيها رغم كده</button>`;
+      } else if (st === "duplicate") {
+        cls += " duplicate";
+        pct = 100;
+        head.innerHTML = `ℹ️ الفاتورة دي متعلّقة فعلاً!`;
+        body.innerHTML =
+          `• المخزن: <b>${escHtml(r.vendor_name || "—")}</b> | رقم: <b>#${escHtml(r.bill_number || "—")}</b><br>` +
+          `• رقم التعليق الحالي في e-Stock: <b>#${escHtml(r.temp_purchase_id || "—")}</b><br>` +
+          `• متقلقيش، ما عملناش تكرار — افتحيها من الفواتير المعلّقة مباشرة!`;
+        actionsHtml = `<button type="button" class="st-btn primary" onclick="startNewInvoice()">📸 صوّري فاتورة جديدة</button>`;
+      } else if (st === "error") {
+        cls += " error";
+        pct = 100;
+        head.innerHTML = `⚠️ حصل مشكلة أثناء المعالجة`;
+        body.innerHTML = `${escHtml(r.error || job.stage_text || "حاولي تاني بصورة أوضح.")}`;
+        actionsHtml = `<button type="button" class="st-btn danger" onclick="startNewInvoice()">🔄 تصوير من جديد</button>`;
+      }
+
+      card.className = cls;
+      fill.style.width = pct + "%";
+      acts.innerHTML = actionsHtml;
+    }
+
+    function startNewInvoice() {
+      PAGES = [];
+      setStitchMode(0, "");
+      $("vendorHint").value = "";
+      $("billHint").value = "";
+      $("statusCard").className = "status-card";
+      ACTIVE_JOB_ID = "";
+      clearInterval(POLL_TIMER);
+      renderPages();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function attachMissingPages(auditId, label) {
+      PAGES = [];
+      setStitchMode(auditId, label);
+      renderPages();
+      showToast("صوّري باقي الصفحات وهتتدمج أوتوماتيك 🔗", "ok");
+      $("camInput").value = "";
+      $("camInput").click();
+    }
+
+    async function forceHangLast(auditId) {
+      if (!auditId || IS_BUSY) return;
+      if (!PAGES.length) {
+        showToast("اضغطي «صوّري باقي الصفحات» أو اختاري الصورة تاني للتعليق الإجباري", "err");
+        return;
+      }
+      await submitInvoice(true);
+    }
+
+    function startPollingJob(jobId) {
+      ACTIVE_JOB_ID = jobId;
+      clearInterval(POLL_TIMER);
+      const poll = async () => {
+        if (!ACTIVE_JOB_ID) return;
+        try {
+          const resp = await fetch(`${WORKER_URL}/api/invoice-upload/status/${encodeURIComponent(ACTIVE_JOB_ID)}`, {
+            headers: { "X-Scanner-Key": SCANNER_KEY },
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (data.ok && data.job) {
+            renderStatusCard(data.job);
+            if (["done", "needs_pages", "duplicate", "error"].includes(data.job.status)) {
+              clearInterval(POLL_TIMER);
+              IS_BUSY = false;
+              if (data.job.status === "done") {
+                PAGES = [];
+                setStitchMode(0, "");
+              }
+              renderPages();
+              loadHistory();
+            }
+          }
+        } catch (_) {}
+      };
+      poll();
+      POLL_TIMER = setInterval(poll, 2500);
+    }
+
+    async function submitInvoice(forceHang = false) {
+      if (IS_BUSY || !PAGES.length) return;
+      IS_BUSY = true;
+      const sendBtn = $("sendBtn");
+      sendBtn.disabled = true;
+      sendBtn.textContent = "⏳ جاري الرفع...";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderStatusCard({ status: "uploading", stage_text: `جاري رفع ${PAGES.length} صفحة...`, result: {} });
+
+      try {
+        // 1. Create job
+        const createResp = await fetch(`${WORKER_URL}/api/invoice-upload`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({
+            staff_name: STAFF_NAME,
+            vendor_hint: ($("vendorHint").value || "").trim(),
+            bill_hint: ($("billHint").value || "").trim(),
+            stitch_audit_id: STITCH_AUDIT_ID,
+            force_hang: Boolean(forceHang),
+            page_count: PAGES.length,
+          }),
+        });
+        const cr = await createResp.json();
+        if (!createResp.ok || !cr.ok) throw new Error(cr.error || "تعذر بدء الرفع");
+        const jobId = cr.job_id;
+
+        // 2. Upload pages sequentially as separate D1 chunks
+        for (let i = 0; i < PAGES.length; i++) {
+          renderStatusCard({ status: "uploading", stage_text: `جاري رفع صفحة ${i + 1} من ${PAGES.length}...`, result: {} });
+          const pResp = await fetch(`${WORKER_URL}/api/invoice-upload/${encodeURIComponent(jobId)}/page/${i}`, {
+            method: "POST",
+            headers: apiHeaders(),
+            body: JSON.stringify({ image_b64: PAGES[i].b64 }),
+          });
+          const pr = await pResp.json();
+          if (!pResp.ok || !pr.ok) throw new Error(pr.error || `فشل رفع صفحة ${i + 1}`);
+        }
+
+        // 3. Commit job -> PC poller picks it up immediately!
+        const cResp = await fetch(`${WORKER_URL}/api/invoice-upload/${encodeURIComponent(jobId)}/commit`, {
+          method: "POST",
+          headers: apiHeaders(),
+        });
+        const cm = await cResp.json();
+        if (!cResp.ok || !cm.ok) throw new Error(cm.error || "فشل تأكيد الإرسال");
+
+        sendBtn.textContent = "⏳ جاري المعالجة...";
+        showToast("اترفعت بنجاح! ثواني وهتتعلّق في e-Stock ⚡", "ok");
+        startPollingJob(jobId);
+      } catch (err) {
+        IS_BUSY = false;
+        renderPages();
+        renderStatusCard({ status: "error", stage_text: err.message || "حصل خطأ في الرفع — حاولي تاني", result: { error: err.message } });
+        showToast(err.message || "فشل الرفع", "err");
+      }
+    }
+
+    async function loadHistory() {
+      const wrap = $("histList");
+      try {
+        const resp = await fetch(`${WORKER_URL}/api/invoice-upload/recent`, {
+          headers: { "X-Scanner-Key": SCANNER_KEY },
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error();
+        const jobs = data.jobs || [];
+        if (!jobs.length) {
+          wrap.innerHTML = `<div style="text-align:center;padding:8px 0;">لسه ما فيش فواتير مرسلة من هنا.</div>`;
+          return;
+        }
+        const stMap = {
+          queued: ["في الانتظار", "pending"],
+          processing: ["بتتعالج", "pending"],
+          parsing: ["بتتقرأ", "pending"],
+          hanging: ["بتتعلّق", "pending"],
+          done: ["اتعلّقت ✅", "done"],
+          needs_pages: ["ناقص صفحة 🔴", "needs_pages"],
+          duplicate: ["موجودة فعلاً", "duplicate"],
+          error: ["خطأ", "error"],
+        };
+        wrap.innerHTML = jobs.map((j) => {
+          const r = j.result || {};
+          const [lbl, cls] = stMap[j.status] || [j.status, "pending"];
+          const title = `${r.vendor_name || j.vendor_hint || "فاتورة"} ${r.bill_number || j.bill_hint ? "#" + (r.bill_number || j.bill_hint) : ""}`.trim();
+          const sub = `${j.staff_name || "موظفة"} • ${String(j.created_at || "").slice(11, 16)} • ${j.page_count} ص` + (r.temp_purchase_id ? ` • تعليق #${r.temp_purchase_id}` : "");
+          const aid = Number(r.audit_id || 0);
+          const addBtn = (j.status === "needs_pages" && aid > 0)
+            ? `<button type="button" class="hist-add-btn" onclick="attachMissingPages(${aid}, '${escHtml(title).replace(/'/g, "\\'")}')">+ صفحة</button>`
+            : "";
+          return `
+            <div class="hist-item">
+              <div class="hist-main">
+                <div class="hist-title">${escHtml(title)}</div>
+                <div class="hist-sub">${escHtml(sub)}</div>
+              </div>
+              ${addBtn}
+              <span class="hist-pill ${cls}">${escHtml(lbl)}</span>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {
+        wrap.textContent = "تعذر تحميل القائمة حالياً.";
+      }
+    }
+
+    async function init() {
+      try {
+        const cfgResp = await fetch("ai-config.json?v=" + Date.now());
+        if (cfgResp.ok) {
+          const cfg = await cfgResp.json();
+          if (cfg.workerUrl) WORKER_URL = cfg.workerUrl.replace(/\/+$/, "");
+        }
+      } catch (_) {}
+
+      const hash = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+      const query = new URLSearchParams(window.location.search);
+      const urlKey = (hash.get("k") || query.get("k") || "").trim();
+      if (urlKey.length >= 16) {
+        SCANNER_KEY = urlKey;
+        try { localStorage.setItem("esraa_inv_scanner_key", urlKey); } catch (_) {}
+      } else {
+        try { SCANNER_KEY = localStorage.getItem("esraa_inv_scanner_key") || ""; } catch (_) {}
+      }
+
+      if (!SCANNER_KEY || SCANNER_KEY.length < 16) {
+        $("authErr").style.display = "block";
+        return;
+      }
+
+      // Quick auth check via /recent
+      try {
+        const r = await fetch(`${WORKER_URL}/api/invoice-upload/recent`, {
+          headers: { "X-Scanner-Key": SCANNER_KEY },
+        });
+        if (r.status === 401) {
+          try { localStorage.removeItem("esraa_inv_scanner_key"); } catch (_) {}
+          $("authErr").style.display = "block";
+          return;
+        }
+      } catch (_) {}
+
+      $("mainApp").style.display = "block";
+      setStaff(STAFF_NAME);
+      renderPages();
+      loadHistory();
+    }
+
+    // Events
+    document.querySelectorAll(".staff-btn").forEach((b) => b.addEventListener("click", () => setStaff(b.dataset.name)));
+    $("openCamBtn").addEventListener("click", () => { $("camInput").value = ""; $("camInput").click(); });
+    $("openGalBtn").addEventListener("click", () => { $("galInput").value = ""; $("galInput").click(); });
+    $("camInput").addEventListener("change", (e) => handleFilesSelected(e.target.files));
+    $("galInput").addEventListener("change", (e) => handleFilesSelected(e.target.files));
+    $("clearPagesBtn").addEventListener("click", () => { PAGES = []; renderPages(); });
+    $("hintToggle").addEventListener("click", () => $("hintBox").classList.toggle("open"));
+    $("cancelStitchBtn").addEventListener("click", () => setStitchMode(0, ""));
+    $("sendBtn").addEventListener("click", () => submitInvoice(false));
+    $("refreshHistBtn").addEventListener("click", loadHistory);
+
+    init();
+  </script>
+</body>
+</html>
