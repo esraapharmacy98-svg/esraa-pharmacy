@@ -750,6 +750,8 @@
     let SELECTED_EXTRA_PID = 0;
     let SAVE_TIMER = null;
     let IS_SAVING = false;
+    let IS_SUBMITTING = false;
+    let CLOCK_OFFSET_MS = 0;
 
     const $ = (id) => document.getElementById(id);
 
@@ -761,10 +763,37 @@
       el._t = setTimeout(() => { el.className = "toast"; }, 3000);
     }
 
+    function toWesternDigits(s) {
+      return String(s ?? "")
+        .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0));
+    }
+
+    function calibratedNowDate() {
+      return new Date(Date.now() + CLOCK_OFFSET_MS);
+    }
+
     function egyptTimestampNow() {
-      // Exact Egypt local timestamp (UTC+2) YYYY-MM-DD HH:MM:SS for per-item movement reconciliation
-      const d = new Date(Date.now() + 2 * 3600 * 1000);
-      return d.toISOString().slice(0, 19).replace("T", " ");
+      // Real Africa/Cairo local timestamp (automatically handles Egypt winter UTC+2 & summer DST UTC+3!)
+      const d = calibratedNowDate();
+      try {
+        return new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        }).format(d).replace("T", " ");
+      } catch (_) {
+        return d.toISOString().slice(0, 19).replace("T", " ");
+      }
+    }
+
+    function utcTimestampNow() {
+      return calibratedNowDate().toISOString();
     }
 
     function shortTime(ts) {
@@ -800,6 +829,7 @@
     }
 
     function scheduleAutoSave() {
+      if (IS_SUBMITTING) return;
       saveLocal();
       setSaveBadge("⏳ جاري الحفظ...", "saving");
       clearTimeout(SAVE_TIMER);
@@ -807,7 +837,7 @@
     }
 
     async function syncDraftToCloud(showNotify = false) {
-      if (IS_SAVING || !SESSION_TOKEN) return;
+      if (IS_SAVING || IS_SUBMITTING || !SESSION_TOKEN) return;
       IS_SAVING = true;
       setSaveBadge("⏳ جاري الحفظ...", "saving");
       try {
@@ -860,12 +890,18 @@
     function setItemQty(pid, valStr) {
       const k = String(pid);
       const prev = COUNTS[k] || {};
-      const clean = String(valStr).replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace(/[^0-9]/g, "");
+      const clean = toWesternDigits(valStr).trim();
       if (clean === "") {
-        COUNTS[k] = { ...prev, qty: "", counted_at: "" };
+        COUNTS[k] = { ...prev, qty: "", counted_at: "", counted_at_utc: "" };
       } else {
-        const num = Math.max(0, Math.min(9999, parseInt(clean, 10)));
-        COUNTS[k] = { ...prev, qty: num, counted_at: egyptTimestampNow() };
+        // Parse strictly as non-negative integer without stripping '.' (prevents '1.5' -> '15' 10x inflation!)
+        const parsed = Number(clean);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          showToast("اكتبي رقم صحيح 0 أو أكبر", "err");
+          return;
+        }
+        const num = Math.max(0, Math.min(9999, Math.floor(parsed)));
+        COUNTS[k] = { ...prev, qty: num, counted_at: egyptTimestampNow(), counted_at_utc: utcTimestampNow() };
       }
       const card = document.querySelector(`.card[data-pid="${k}"]`);
       if (card) {
@@ -1027,7 +1063,7 @@
         <div class="extra-item-row">
           <div>
             <div>${escHtml(ex.name)}</div>
-            <div style="font-size:11.5px;color:var(--primary-dark);">العدد: ${ex.qty} علبة • 🕒 ${shortTime(ex.counted_at)}</div>
+            <div style="font-size:11.5px;color:var(--primary-dark);">العدد: ${escHtml(ex.qty)} علبة • 🕒 ${escHtml(shortTime(ex.counted_at))}</div>
           </div>
           <button type="button" class="del-extra" onclick="removeExtra(${i})">حذف</button>
         </div>
@@ -1109,6 +1145,8 @@
     }
 
     async function doFinalSubmit() {
+      clearTimeout(SAVE_TIMER);
+      IS_SUBMITTING = true;
       const btn = $("finalSubmitBtn");
       btn.disabled = true;
       btn.textContent = "⏳ جاري التسليم...";
@@ -1128,6 +1166,7 @@
         $("doneScreen").style.display = "block";
         $("doneDesc").textContent = `وصلت أرقامك (${ITEMS.length} صنف${EXTRAS.length ? ` + ${EXTRAS.length} إضافي` : ""}) للدكتورة للمراجعة والاعتماد. تسلم إيدك يا ${SESSION_DATA.staff_name}! 🌿`;
       } catch (err) {
+        IS_SUBMITTING = false;
         showToast(err.message || "حصل خطأ في الاتصال — حاولي تاني", "err");
         btn.disabled = false;
         btn.textContent = "🚀 تسليم للدكتورة الآن";
@@ -1160,6 +1199,9 @@
           throw new Error(data.error || "جلسة الجرد غير موجودة");
         }
         SESSION_DATA = data;
+        if (data.server_now_ms && Number.isFinite(Number(data.server_now_ms))) {
+          CLOCK_OFFSET_MS = Number(data.server_now_ms) - Date.now();
+        }
         ITEMS = Array.isArray(data.payload?.items) ? data.payload.items : [];
 
         if (data.status !== "open") {
@@ -1169,12 +1211,19 @@
           return;
         }
 
-        // Merge cloud draft + newer localStorage draft if present
+        // Merge cloud draft + newer localStorage draft ONLY for current active ITEMS PIDs (prevents stale recount resurrection!)
+        const validPidSet = new Set(ITEMS.map((it) => String(it.pid)));
         const cloudCounts = (data.draft && data.draft.counts) || {};
         const cloudExtras = Array.isArray(data.draft?.extras) ? data.draft.extras : [];
         const local = loadLocal();
-        if (local && local.counts && Object.keys(local.counts).length >= Object.keys(cloudCounts).length) {
-          COUNTS = { ...cloudCounts, ...local.counts };
+        const cloudUpdatedMs = data.updated_at ? Date.parse(String(data.updated_at).replace(" ", "T") + "+02:00") : 0;
+        const localNewer = Boolean(local && local.counts && (!cloudUpdatedMs || Number(local.savedAt || 0) > cloudUpdatedMs));
+        if (localNewer) {
+          const filteredLocal = {};
+          for (const [k, v] of Object.entries(local.counts)) {
+            if (validPidSet.has(String(k))) filteredLocal[k] = v;
+          }
+          COUNTS = { ...cloudCounts, ...filteredLocal };
           EXTRAS = Array.isArray(local.extras) && local.extras.length >= cloudExtras.length ? local.extras : cloudExtras;
         } else {
           COUNTS = cloudCounts;
@@ -1247,7 +1296,7 @@
       box.innerHTML = hits.map((h) => `
         <div class="suggest-item" data-pid="${h.id}" data-label="${escHtml(h.ar || h.en)}">
           <div>${escHtml(h.en || h.ar)}</div>
-          <div style="font-size:11.5px;color:var(--muted);">${escHtml(h.ar || "")} • ${h.p || 0} ج</div>
+          <div style="font-size:11.5px;color:var(--muted);">${escHtml(h.ar || "")} • ${escHtml(h.price ?? h.p ?? 0)} ج</div>
         </div>
       `).join("");
       box.style.display = "block";
@@ -1261,10 +1310,11 @@
     });
     $("saveExtraBtn").addEventListener("click", () => {
       const nm = ($("extraNameInput").value || "").trim();
-      const q = parseInt($("extraQtyInput").value || "0", 10);
+      const qNorm = toWesternDigits($("extraQtyInput").value || "0").trim();
+      const q = Number.isFinite(Number(qNorm)) ? Math.floor(Number(qNorm)) : 0;
       if (nm.length < 2) { showToast("اكتبي اسم الصنف أولاً", "err"); return; }
       if (!Number.isFinite(q) || q <= 0) { showToast("اكتبي عدد أكبر من صفر", "err"); return; }
-      EXTRAS.push({ pid: SELECTED_EXTRA_PID, name: nm, qty: q, counted_at: egyptTimestampNow() });
+      EXTRAS.push({ pid: SELECTED_EXTRA_PID, name: nm, qty: q, counted_at: egyptTimestampNow(), counted_at_utc: utcTimestampNow() });
       renderExtras();
       scheduleAutoSave();
       $("extraModal").classList.remove("open");
