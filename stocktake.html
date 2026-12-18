@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>جرد الصيدلية اليومي — د/ إسراء سعيد</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-light: #10b981;
+      --primary-soft: #ecfdf5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 12px 14px 10px;
+      box-shadow: 0 3px 14px rgba(6, 78, 59, 0.22);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .save-status {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.15);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .save-status.saving { background: rgba(251, 191, 36, 0.35); }
+    .save-status.err { background: rgba(220, 38, 38, 0.45); }
+
+    .prog-wrap {
+      margin-top: 9px;
+    }
+    .prog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .prog-bar {
+      height: 7px;
+      background: rgba(255,255,255,0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: #6ee7b7;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Filter & Search Bar */
+    .controls {
+      position: sticky;
+      top: 102px;
+      z-index: 30;
+      background: var(--bg);
+      padding: 10px 12px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-box {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .chip.warn-chip.active {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 12px 24px;
+    }
+    .letter-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 2px 8px;
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--primary-dark);
+    }
+    .letter-pill {
+      background: var(--primary-soft);
+      border: 1.5px solid #a7f3d0;
+      color: var(--primary-dark);
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .letter-line {
+      flex: 1;
+      height: 1px;
+      background: #cbd5e1;
+    }
+
+    /* Item Card */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .card.done {
+      border-color: #6ee7b7;
+      background: #fafffd;
+    }
+    .card.missing-err {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      animation: shake 0.35s ease;
+    }
+    .card.exp-flagged {
+      border-right: 4px solid var(--danger);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .item-idx {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1px 7px;
+      flex-shrink: 0;
+    }
+    .item-names {
+      flex: 1;
+      min-width: 0;
+    }
+    .name-en {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
+      direction: ltr;
+      text-align: right;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .name-ar {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .meta-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .meta-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 1px 7px;
+    }
+    .meta-tag.time-tag {
+      background: var(--primary-soft);
+      border-color: #a7f3d0;
+      color: var(--primary-dark);
+    }
+
+    .recount-banner {
+      margin-top: 8px;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Stepper Controls */
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .qty-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .step-btn:active { background: #e2e8f0; transform: scale(0.96); }
+    .qty-input {
+      flex: 1;
+      min-width: 70px;
+      height: 44px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .qty-input:focus { border-color: var(--primary); background: var(--primary-soft); }
+    .qty-input.filled { border-color: var(--primary-light); background: var(--primary-soft); color: var(--primary-dark); }
+    .zero-btn {
+      height: 44px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1.5px solid #fecaca;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .zero-btn:active { transform: scale(0.96); }
+
+    /* Conditional Expired-Item Verification Box */
+    .exp-box {
+      margin-top: 10px;
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .exp-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #9a3412;
+      margin-bottom: 7px;
+    }
+    .exp-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .exp-choice-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+    .exp-choice-btn.sel-ok {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .exp-choice-btn.sel-bad {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .exp-date-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .exp-date-row select {
+      flex: 1;
+      height: 38px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      background: #fff;
+    }
+
+    /* Missing / Extra Item Section */
+    .extras-section {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1.5px dashed #94a3b8;
+      border-radius: var(--radius);
+      padding: 13px;
+    }
+    .extras-btn {
+      width: 100%;
+      border: 1.5px solid var(--blue);
+      background: var(--blue-soft);
+      color: #0369a1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .extra-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .del-extra {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1.5px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .btn-draft {
+      flex: 1;
+      height: 48px;
+      border-radius: 13px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-submit {
+      flex: 1.35;
+      height: 48px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.28);
+    }
+    .btn-submit:disabled, .btn-draft:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px 24px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-close {
+      border: none;
+      background: var(--surface-2);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .suggest-list {
+      margin-top: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: none;
+    }
+    .suggest-item {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:active { background: var(--primary-soft); }
+
+    /* States */
+    .state-screen {
+      max-width: 480px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+    }
+    .state-icon { font-size: 52px; margin-bottom: 10px; }
+    .state-title { font-size: 19px; font-weight: 900; margin: 0 0 8px; color: var(--primary-dark); }
+    .state-desc { font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.6; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.err { background: var(--danger); }
+    .toast.ok { background: var(--primary-dark); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div id="loadingScreen" class="state-screen">
+    <div class="state-icon">📋</div>
+    <div class="state-title">جاري تحميل قائمة الجرد...</div>
+    <div class="state-desc">لحظة واحدة يا فندم</div>
+  </div>
+
+  <div id="errorScreen" class="state-screen" style="display:none;">
+    <div class="state-icon">⚠️</div>
+    <div class="state-title" id="errTitle">تعذّر فتح الجرد</div>
+    <div class="state-desc" id="errDesc">تأكدي من فتح الرابط من بوت التليجرام مباشرة.</div>
+  </div>
+
+  <div id="doneScreen" class="state-screen" style="display:none;">
+    <div class="state-icon">✅</div>
+    <div class="state-title">تم تسليم الجرد بنجاح!</div>
+    <div class="state-desc" id="doneDesc">وصلت الأرقام للدكتورة للمراجعة والاعتماد. تسلم إيدك! 🌿</div>
+  </div>
+
+  <div id="appWrap" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon">📋</div>
+          <div style="min-width:0;">
+            <h1 id="hdrTitle">جرد اليوم — الأشربة والألبان</h1>
+            <div class="brand-sub">
+              <span id="hdrStaff">الموظفة</span>
+              <span>•</span>
+              <span class="pill-badge" id="hdrRange">A → Z</span>
+              <span id="hdrDate"></span>
+            </div>
+          </div>
+        </div>
+        <div id="saveBadge" class="save-status">✓ محفوظ</div>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-meta">
+          <span id="progText">تم عدّ 0 من 0</span>
+          <span id="progPct">0%</span>
+        </div>
+        <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="search" id="searchInput" class="search-box" placeholder="🔍 ابحثي في أصنافك (بالعربي أو الإنجليزي)..." />
+      <div class="filter-row">
+        <button class="chip active" data-filter="all" id="chipAll">الكل (0)</button>
+        <button class="chip" data-filter="todo" id="chipTodo">المتبقي (0)</button>
+        <button class="chip" data-filter="done" id="chipDone">تم عدّه (0)</button>
+        <button class="chip warn-chip" data-filter="exp" id="chipExp" style="display:none;">📅 صلاحية (0)</button>
+      </div>
+    </div>
+
+    <main class="container">
+      <div id="itemsList"></div>
+
+      <section class="extras-section">
+        <button class="extras-btn" id="openExtraBtn">➕ لقيت صنف على الرف في نطاقي ومش في الليستة</button>
+        <div id="extrasList"></div>
+      </section>
+    </main>
+
+    <div class="bottom-bar">
+      <button class="btn-draft" id="btnDraft">💾 حفظ كمسودة</button>
+      <button class="btn-submit" id="btnSubmit">✅ خلصت الجرد</button>
+    </div>
+  </div>
+
+  <!-- Extra Item Modal -->
+  <div id="extraModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>➕ إضافة صنف موجود على الرف</span>
+        <button class="modal-close" id="closeExtraBtn">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:10px;">
+        لو لقيتي علبة شراب أو لبن على الرف داخل نطاق حروفك (<strong id="modalRange" style="direction:ltr;display:inline-block;"></strong>) ومش موجودة في الليستة، اكتبي اسمها وعددها هنا:
+      </div>
+      <input type="text" id="extraNameInput" class="search-box" placeholder="اكتبي اسم الصنف (مثلاً Augmentin أو اوجمنتين)..." autocomplete="off" />
+      <div id="extraSuggest" class="suggest-list"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:12px;">
+        <span class="qty-label">العدد على الرف:</span>
+        <input type="number" inputmode="numeric" min="1" id="extraQtyInput" class="qty-input" value="1" />
+      </div>
+      <button class="btn-submit" id="saveExtraBtn" style="width:100%;margin-top:14px;">إضافة الصنف للقائمة</button>
+    </div>
+  </div>
+
+  <!-- Confirm Submit Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>✅ تأكيد تسليم الجرد</span>
+        <button class="modal-close" id="closeConfirmBtn">✕</button>
+      </div>
+      <div id="confirmSummary" style="font-size:14px;font-weight:700;color:#334155;line-height:1.7;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-draft" id="cancelConfirmBtn">مراجعة تاني</button>
+        <button class="btn-submit" id="finalSubmitBtn">🚀 تسليم للدكتورة الآن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_WORKER_URL = "https://esraa-pharmacy-ai.esraa-pharmacy98.workers.dev";
+    let WORKER_URL = DEFAULT_WORKER_URL;
+    let SESSION_TOKEN = "";
+    let SESSION_DATA = null;
+    let ITEMS = [];
+    let COUNTS = {};   // pid_str -> { qty, counted_at, exp_status, exp_mm, exp_yy }
+    let EXTRAS = [];   // [{ pid, name, qty, counted_at }]
+    let ACTIVE_FILTER = "all";
+    let SEARCH_Q = "";
+    let CATALOG_CACHE = null;
+    let SELECTED_EXTRA_PID = 0;
+    let SAVE_TIMER = null;
+    let IS_SAVING = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = "") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (type ? " " + type : "");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = "toast"; }, 3000);
+    }
+
+    function egyptTimestampNow() {
+      // Exact Egypt local timestamp (UTC+2) YYYY-MM-DD HH:MM:SS for per-item movement reconciliation
+      const d = new Date(Date.now() + 2 * 3600 * 1000);
+      return d.toISOString().slice(0, 19).replace("T", " ");
+    }
+
+    function shortTime(ts) {
+      if (!ts || ts.length < 16) return "";
+      const hh = parseInt(ts.slice(11, 13), 10);
+      const mm = ts.slice(14, 16);
+      const ap = hh >= 12 ? "م" : "ص";
+      const h12 = (hh % 12) || 12;
+      return `${h12}:${mm} ${ap}`;
+    }
+
+    function localKey() {
+      return `esraa_st_draft_${SESSION_TOKEN}`;
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(localKey(), JSON.stringify({ counts: COUNTS, extras: EXTRAS, savedAt: Date.now() }));
+      } catch (_) {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(localKey());
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function setSaveBadge(txt, cls = "") {
+      const b = $("saveBadge");
+      b.textContent = txt;
+      b.className = "save-status" + (cls ? " " + cls : "");
+    }
+
+    function scheduleAutoSave() {
+      saveLocal();
+      setSaveBadge("⏳ جاري الحفظ...", "saving");
+      clearTimeout(SAVE_TIMER);
+      SAVE_TIMER = setTimeout(() => syncDraftToCloud(false), 3500);
+    }
+
+    async function syncDraftToCloud(showNotify = false) {
+      if (IS_SAVING || !SESSION_TOKEN) return;
+      IS_SAVING = true;
+      setSaveBadge("⏳ جاري الحفظ...", "saving");
+      try {
+        const resp = await fetch(`${WORKER_URL}/api/stocktake-session/${encodeURIComponent(SESSION_TOKEN)}/draft`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ counts: COUNTS, extras: EXTRAS }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || "تعذر الحفظ");
+        }
+        setSaveBadge("✓ محفوظ");
+        if (showNotify) showToast("تم حفظ المسودة! تقدري تقفلي وترجعي تكمّلي في أي وقت 💾", "ok");
+      } catch (err) {
+        setSaveBadge("⚠️ محفوظ محلياً", "err");
+        if (showNotify) showToast("اتحفظ على الموبايل وهيتزامن أول ما النت يرجع", "err");
+      } finally {
+        IS_SAVING = false;
+      }
+    }
+
+    function isFilled(pid) {
+      const c = COUNTS[String(pid)];
+      return c && c.qty !== "" && c.qty !== null && c.qty !== undefined && Number.isFinite(Number(c.qty)) && Number(c.qty) >= 0;
+    }
+
+    function updateProgress() {
+      const total = ITEMS.length;
+      let done = 0;
+      let expTotal = 0;
+      for (const it of ITEMS) {
+        if (isFilled(it.pid)) done++;
+        if (it.exp_flag) expTotal++;
+      }
+      const todo = total - done;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      $("progText").textContent = `تم عدّ ${done} من ${total} صنف`;
+      $("progPct").textContent = `${pct}%`;
+      $("progFill").style.width = `${pct}%`;
+      $("chipAll").textContent = `الكل (${total})`;
+      $("chipTodo").textContent = `المتبقي (${todo})`;
+      $("chipDone").textContent = `تم عدّه (${done})`;
+      if (expTotal > 0) {
+        $("chipExp").style.display = "inline-block";
+        $("chipExp").textContent = `📅 صلاحية (${expTotal})`;
+      }
+    }
+
+    function setItemQty(pid, valStr) {
+      const k = String(pid);
+      const prev = COUNTS[k] || {};
+      const clean = String(valStr).replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x0660).replace(/[^0-9]/g, "");
+      if (clean === "") {
+        COUNTS[k] = { ...prev, qty: "", counted_at: "" };
+      } else {
+        const num = Math.max(0, Math.min(9999, parseInt(clean, 10)));
+        COUNTS[k] = { ...prev, qty: num, counted_at: egyptTimestampNow() };
+      }
+      const card = document.querySelector(`.card[data-pid="${k}"]`);
+      if (card) {
+        const inp = card.querySelector(".qty-input");
+        if (inp && inp.value !== String(COUNTS[k].qty)) inp.value = COUNTS[k].qty === "" ? "" : String(COUNTS[k].qty);
+        const filled = isFilled(pid);
+        card.classList.toggle("done", filled);
+        card.classList.remove("missing-err");
+        if (inp) inp.classList.toggle("filled", filled);
+        const tTag = card.querySelector(".time-tag");
+        if (tTag) {
+          tTag.textContent = filled ? `🕒 ${shortTime(COUNTS[k].counted_at)}` : "";
+          tTag.style.display = filled ? "inline-block" : "none";
+        }
+      }
+      updateProgress();
+      scheduleAutoSave();
+    }
+
+    function stepQty(pid, delta) {
+      const k = String(pid);
+      const cur = COUNTS[k] && COUNTS[k].qty !== "" && COUNTS[k].qty !== undefined ? Number(COUNTS[k].qty) : -1;
+      const next = cur < 0 ? (delta > 0 ? 1 : 0) : Math.max(0, cur + delta);
+      setItemQty(pid, String(next));
+    }
+
+    function setExpStatus(pid, status) {
+      const k = String(pid);
+      const prev = COUNTS[k] || { qty: "", counted_at: "" };
+      COUNTS[k] = { ...prev, exp_status: status };
+      renderItems();
+      scheduleAutoSave();
+    }
+
+    function setExpDatePart(pid, field, val) {
+      const k = String(pid);
+      const prev = COUNTS[k] || { qty: "", counted_at: "" };
+      COUNTS[k] = { ...prev, exp_status: "valid_corrected", [field]: val };
+      scheduleAutoSave();
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function buildYearOptions(selected) {
+      const curY = new Date().getFullYear();
+      let html = `<option value="">السنة</option>`;
+      for (let y = curY; y <= curY + 6; y++) {
+        html += `<option value="${y}" ${String(selected) === String(y) ? "selected" : ""}>${y}</option>`;
+      }
+      return html;
+    }
+
+    function buildMonthOptions(selected) {
+      let html = `<option value="">الشهر</option>`;
+      for (let m = 1; m <= 12; m++) {
+        const mm = String(m).padStart(2, "0");
+        html += `<option value="${mm}" ${String(selected) === mm ? "selected" : ""}>${mm}</option>`;
+      }
+      return html;
+    }
+
+    function renderItems() {
+      const wrap = $("itemsList");
+      const q = SEARCH_Q.trim().toLowerCase();
+      let html = "";
+      let lastLetter = "";
+      let shown = 0;
+
+      ITEMS.forEach((it, idx) => {
+        const k = String(it.pid);
+        const c = COUNTS[k] || {};
+        const filled = isFilled(it.pid);
+
+        if (ACTIVE_FILTER === "todo" && filled) return;
+        if (ACTIVE_FILTER === "done" && !filled) return;
+        if (ACTIVE_FILTER === "exp" && !it.exp_flag) return;
+        if (q) {
+          const hay = `${it.en || ""} ${it.ar || ""} ${it.code || ""}`.toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        shown++;
+
+        const letter = (it.letter || "#").toUpperCase();
+        if (letter !== lastLetter) {
+          lastLetter = letter;
+          html += `<div class="letter-divider"><span class="letter-pill">${escHtml(letter)}</span><span class="letter-line"></span></div>`;
+        }
+
+        const qtyVal = (c.qty === "" || c.qty === undefined || c.qty === null) ? "" : String(c.qty);
+        const tDisp = filled && c.counted_at ? `🕒 ${shortTime(c.counted_at)}` : "";
+
+        let expHtml = "";
+        if (it.exp_flag) {
+          const st = c.exp_status || "";
+          expHtml = `
+            <div class="exp-box">
+              <div class="exp-title">📅 منتهي الصلاحية على الجهاز (${escHtml(it.exp_db || "راجع")}) — تأكدي من العلبة:</div>
+              <div class="exp-choices">
+                <button type="button" class="exp-choice-btn ${st === "valid_corrected" ? "sel-ok" : ""}" onclick="setExpStatus(${it.pid}, 'valid_corrected')">✅ سليم (تاريخه غلط)</button>
+                <button type="button" class="exp-choice-btn ${st === "truly_expired" ? "sel-bad" : ""}" onclick="setExpStatus(${it.pid}, 'truly_expired')">🚨 منتهي فعلاً</button>
+              </div>
+              ${st === "valid_corrected" ? `
+                <div class="exp-date-row">
+                  <span style="font-size:12px;font-weight:800;color:#334155;">أقرب صلاحية:</span>
+                  <select onchange="setExpDatePart(${it.pid}, 'exp_mm', this.value)">${buildMonthOptions(c.exp_mm || "")}</select>
+                  <select onchange="setExpDatePart(${it.pid}, 'exp_yy', this.value)">${buildYearOptions(c.exp_yy || "")}</select>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }
+
+        const recountHtml = it.recount_note
+          ? `<div class="recount-banner">🔁 ${escHtml(it.recount_note)}</div>`
+          : "";
+
+        html += `
+          <div class="card ${filled ? "done" : ""} ${it.exp_flag ? "exp-flagged" : ""}" data-pid="${k}">
+            <div class="card-head">
+              <div class="item-names">
+                <div class="name-en">${escHtml(it.en || it.ar)}</div>
+                ${it.en && it.ar ? `<div class="name-ar">${escHtml(it.ar)}</div>` : ""}
+              </div>
+              <span class="item-idx">#${idx + 1}</span>
+            </div>
+            <div class="meta-row">
+              ${it.price > 0 ? `<span class="meta-tag">السعر: ${it.price} ج</span>` : ""}
+              <span class="meta-tag">${escHtml(it.cat || "شراب/لبن")}</span>
+              <span class="meta-tag time-tag" style="display:${tDisp ? "inline-block" : "none"}">${escHtml(tDisp)}</span>
+            </div>
+            ${recountHtml}
+            <div class="qty-row">
+              <span class="qty-label">الرصيد الفعلي:</span>
+              <div class="stepper">
+                <button type="button" class="step-btn" onclick="stepQty(${it.pid}, -1)">−</button>
+                <input type="number" inputmode="numeric" min="0" class="qty-input ${filled ? "filled" : ""}" placeholder="؟" value="${qtyVal}" oninput="setItemQty(${it.pid}, this.value)" />
+                <button type="button" class="step-btn" onclick="stepQty(${it.pid}, 1)">+</button>
+              </div>
+              <button type="button" class="zero-btn" onclick="setItemQty(${it.pid}, '0')">غير موجود (0)</button>
+            </div>
+            ${expHtml}
+          </div>
+        `;
+      });
+
+      if (shown === 0) {
+        html = `<div class="state-screen" style="margin:20px auto;padding:24px;"><div class="state-icon">✨</div><div class="state-title">لا توجد أصناف في هذا الفلتر</div></div>`;
+      }
+      wrap.innerHTML = html;
+      updateProgress();
+    }
+
+    function renderExtras() {
+      const wrap = $("extrasList");
+      if (!EXTRAS.length) { wrap.innerHTML = ""; return; }
+      wrap.innerHTML = EXTRAS.map((ex, i) => `
+        <div class="extra-item-row">
+          <div>
+            <div>${escHtml(ex.name)}</div>
+            <div style="font-size:11.5px;color:var(--primary-dark);">العدد: ${ex.qty} علبة • 🕒 ${shortTime(ex.counted_at)}</div>
+          </div>
+          <button type="button" class="del-extra" onclick="removeExtra(${i})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function removeExtra(idx) {
+      EXTRAS.splice(idx, 1);
+      renderExtras();
+      scheduleAutoSave();
+    }
+
+    async function ensureCatalogLoaded() {
+      if (CATALOG_CACHE) return CATALOG_CACHE;
+      try {
+        const r = await fetch("catalog.json");
+        const j = await r.json();
+        CATALOG_CACHE = Array.isArray(j.items) ? j.items : [];
+      } catch (_) {
+        CATALOG_CACHE = [];
+      }
+      return CATALOG_CACHE;
+    }
+
+    function validateBeforeSubmit() {
+      let firstMissing = null;
+      let missingCount = 0;
+      let expErrItem = null;
+
+      for (const it of ITEMS) {
+        if (!isFilled(it.pid)) {
+          missingCount++;
+          if (!firstMissing) firstMissing = it;
+          continue;
+        }
+        const c = COUNTS[String(it.pid)];
+        if (it.exp_flag && Number(c.qty) > 0) {
+          if (!c.exp_status) {
+            expErrItem = { it, msg: `راجعي صلاحية "${it.ar || it.en}" (سليم ولا منتهي؟)` };
+          } else if (c.exp_status === "valid_corrected" && (!c.exp_mm || !c.exp_yy)) {
+            expErrItem = { it, msg: `اختاري شهر وسنة الصلاحية الحقيقية لـ "${it.ar || it.en}"` };
+          }
+        }
+      }
+
+      if (missingCount > 0) {
+        ACTIVE_FILTER = "todo";
+        SEARCH_Q = "";
+        $("searchInput").value = "";
+        document.querySelectorAll(".chip").forEach((ch) => ch.classList.toggle("active", ch.dataset.filter === "todo"));
+        renderItems();
+        setTimeout(() => {
+          const card = document.querySelector(`.card[data-pid="${firstMissing.pid}"]`);
+          if (card) {
+            card.classList.add("missing-err");
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 80);
+        showToast(`لسه فيه ${missingCount} صنف فاضي — لو مش موجود اكتبي 0`, "err");
+        return false;
+      }
+
+      if (expErrItem) {
+        ACTIVE_FILTER = "exp";
+        document.querySelectorAll(".chip").forEach((ch) => ch.classList.toggle("active", ch.dataset.filter === "exp"));
+        renderItems();
+        setTimeout(() => {
+          const card = document.querySelector(`.card[data-pid="${expErrItem.it.pid}"]`);
+          if (card) {
+            card.classList.add("missing-err");
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 80);
+        showToast(expErrItem.msg, "err");
+        return false;
+      }
+
+      return true;
+    }
+
+    async function doFinalSubmit() {
+      const btn = $("finalSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري التسليم...";
+      try {
+        const resp = await fetch(`${WORKER_URL}/api/stocktake-session/${encodeURIComponent(SESSION_TOKEN)}/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ counts: COUNTS, extras: EXTRAS }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || "تعذر التسليم");
+        }
+        try { localStorage.removeItem(localKey()); } catch (_) {}
+        $("confirmModal").classList.remove("open");
+        $("appWrap").style.display = "none";
+        $("doneScreen").style.display = "block";
+        $("doneDesc").textContent = `وصلت أرقامك (${ITEMS.length} صنف${EXTRAS.length ? ` + ${EXTRAS.length} إضافي` : ""}) للدكتورة للمراجعة والاعتماد. تسلم إيدك يا ${SESSION_DATA.staff_name}! 🌿`;
+      } catch (err) {
+        showToast(err.message || "حصل خطأ في الاتصال — حاولي تاني", "err");
+        btn.disabled = false;
+        btn.textContent = "🚀 تسليم للدكتورة الآن";
+      }
+    }
+
+    async function init() {
+      try {
+        const cfgResp = await fetch("ai-config.json?v=" + Date.now());
+        if (cfgResp.ok) {
+          const cfg = await cfgResp.json();
+          if (cfg.workerUrl) WORKER_URL = cfg.workerUrl.replace(/\/+$/, "");
+        }
+      } catch (_) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+      SESSION_TOKEN = (params.get("t") || hashParams.get("t") || "").trim();
+
+      if (!SESSION_TOKEN) {
+        $("loadingScreen").style.display = "none";
+        $("errorScreen").style.display = "block";
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${WORKER_URL}/api/stocktake-session/${encodeURIComponent(SESSION_TOKEN)}`);
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || "جلسة الجرد غير موجودة");
+        }
+        SESSION_DATA = data;
+        ITEMS = Array.isArray(data.payload?.items) ? data.payload.items : [];
+
+        if (data.status !== "open") {
+          $("loadingScreen").style.display = "none";
+          $("doneScreen").style.display = "block";
+          $("doneDesc").textContent = `تم تسليم هذا الجرد بالفعل (${data.submitted_at || ""}) ووصل للدكتورة. شكراً يا ${data.staff_name}! 🌿`;
+          return;
+        }
+
+        // Merge cloud draft + newer localStorage draft if present
+        const cloudCounts = (data.draft && data.draft.counts) || {};
+        const cloudExtras = Array.isArray(data.draft?.extras) ? data.draft.extras : [];
+        const local = loadLocal();
+        if (local && local.counts && Object.keys(local.counts).length >= Object.keys(cloudCounts).length) {
+          COUNTS = { ...cloudCounts, ...local.counts };
+          EXTRAS = Array.isArray(local.extras) && local.extras.length >= cloudExtras.length ? local.extras : cloudExtras;
+        } else {
+          COUNTS = cloudCounts;
+          EXTRAS = cloudExtras;
+        }
+
+        $("hdrTitle").textContent = data.payload?.title || "جرد اليوم — الأشربة والألبان";
+        $("hdrStaff").textContent = `👤 ${data.staff_name}`;
+        $("hdrRange").textContent = data.letter_range || "A → Z";
+        $("hdrDate").textContent = data.cycle_date || "";
+        $("modalRange").textContent = data.letter_range || "A → Z";
+
+        $("loadingScreen").style.display = "none";
+        $("appWrap").style.display = "block";
+        renderItems();
+        renderExtras();
+      } catch (err) {
+        $("loadingScreen").style.display = "none";
+        $("errorScreen").style.display = "block";
+        $("errDesc").textContent = err.message || "تعذر تحميل الجرد — تأكدي من الإنترنت وحاولي تاني.";
+      }
+    }
+
+    // Event bindings
+    $("searchInput").addEventListener("input", (e) => {
+      SEARCH_Q = e.target.value || "";
+      renderItems();
+    });
+    document.querySelectorAll(".chip").forEach((ch) => {
+      ch.addEventListener("click", () => {
+        ACTIVE_FILTER = ch.dataset.filter;
+        document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === ch));
+        renderItems();
+      });
+    });
+    $("btnDraft").addEventListener("click", () => syncDraftToCloud(true));
+    $("btnSubmit").addEventListener("click", () => {
+      if (!validateBeforeSubmit()) return;
+      const zeros = ITEMS.filter((it) => Number(COUNTS[String(it.pid)]?.qty) === 0).length;
+      $("confirmSummary").innerHTML =
+        `• عدد الأصناف المجردة: <b>${ITEMS.length}</b> صنف<br>` +
+        `• أصناف غير موجودة على الرف (صفر): <b>${zeros}</b><br>` +
+        (EXTRAS.length ? `• أصناف إضافية وجدتيها على الرف: <b>${EXTRAS.length}</b><br>` : "") +
+        `<br>هل أنتِ متأكدة من تسليم الجرد الآن للدكتورة؟`;
+      $("confirmModal").classList.add("open");
+    });
+    $("closeConfirmBtn").addEventListener("click", () => $("confirmModal").classList.remove("open"));
+    $("cancelConfirmBtn").addEventListener("click", () => $("confirmModal").classList.remove("open"));
+    $("finalSubmitBtn").addEventListener("click", doFinalSubmit);
+
+    // Extra modal
+    $("openExtraBtn").addEventListener("click", () => {
+      SELECTED_EXTRA_PID = 0;
+      $("extraNameInput").value = "";
+      $("extraQtyInput").value = "1";
+      $("extraSuggest").style.display = "none";
+      $("extraModal").classList.add("open");
+      ensureCatalogLoaded();
+      setTimeout(() => $("extraNameInput").focus(), 120);
+    });
+    $("closeExtraBtn").addEventListener("click", () => $("extraModal").classList.remove("open"));
+    $("extraNameInput").addEventListener("input", async (e) => {
+      SELECTED_EXTRA_PID = 0;
+      const q = (e.target.value || "").trim().toLowerCase();
+      const box = $("extraSuggest");
+      if (q.length < 2) { box.style.display = "none"; return; }
+      const cat = await ensureCatalogLoaded();
+      const hits = cat.filter((x) => (`${x.ar || ""} ${x.en || ""}`).toLowerCase().includes(q)).slice(0, 8);
+      if (!hits.length) { box.style.display = "none"; return; }
+      box.innerHTML = hits.map((h) => `
+        <div class="suggest-item" data-pid="${h.id}" data-label="${escHtml(h.ar || h.en)}">
+          <div>${escHtml(h.en || h.ar)}</div>
+          <div style="font-size:11.5px;color:var(--muted);">${escHtml(h.ar || "")} • ${h.p || 0} ج</div>
+        </div>
+      `).join("");
+      box.style.display = "block";
+      box.querySelectorAll(".suggest-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          SELECTED_EXTRA_PID = parseInt(el.dataset.pid, 10) || 0;
+          $("extraNameInput").value = el.dataset.label;
+          box.style.display = "none";
+        });
+      });
+    });
+    $("saveExtraBtn").addEventListener("click", () => {
+      const nm = ($("extraNameInput").value || "").trim();
+      const q = parseInt($("extraQtyInput").value || "0", 10);
+      if (nm.length < 2) { showToast("اكتبي اسم الصنف أولاً", "err"); return; }
+      if (!Number.isFinite(q) || q <= 0) { showToast("اكتبي عدد أكبر من صفر", "err"); return; }
+      EXTRAS.push({ pid: SELECTED_EXTRA_PID, name: nm, qty: q, counted_at: egyptTimestampNow() });
+      renderExtras();
+      scheduleAutoSave();
+      $("extraModal").classList.remove("open");
+      showToast("تمت إضافة الصنف للقائمة ✅", "ok");
+    });
+
+    init();
+  </script>
+</body>
+</html>
