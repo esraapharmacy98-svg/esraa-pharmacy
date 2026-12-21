@@ -118,6 +118,19 @@
       flex-shrink: 0;
     }
 
+    /* Capture Tip */
+    .cam-tip {
+      background: var(--blue-soft);
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      border-radius: 11px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
     /* Capture Buttons */
     .capture-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 9px; }
     .btn-cam {
@@ -160,6 +173,8 @@
       background: #0f172a;
       aspect-ratio: 3 / 4;
     }
+    .page-tile.tile-warn { border: 2px solid var(--amber); }
+    .page-tile.tile-block { border: 2.5px solid var(--danger); }
     .page-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .page-badge {
       position: absolute; top: 7px; right: 7px;
@@ -174,10 +189,59 @@
       font-size: 15px; font-weight: 900; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
+    .page-retake {
+      position: absolute; top: 7px; left: 40px;
+      height: 28px; border-radius: 999px;
+      border: none; background: rgba(2, 132, 199, 0.94); color: #fff;
+      font-family: inherit; font-size: 11px; font-weight: 800;
+      padding: 0 9px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
     .page-warn {
       position: absolute; bottom: 0; left: 0; right: 0;
-      background: rgba(217, 119, 6, 0.94); color: #fff;
-      font-size: 11px; font-weight: 800; padding: 4px 6px; text-align: center;
+      background: rgba(217, 119, 6, 0.95); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 5px 6px; text-align: center;
+      line-height: 1.35;
+    }
+    .page-warn.block {
+      background: rgba(220, 38, 38, 0.96);
+    }
+
+    /* Clarity Gate Banner above Send */
+    .clarity-gate {
+      display: none;
+      margin-top: 12px;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+    .clarity-gate.show { display: block; }
+    .clarity-gate.warn {
+      background: var(--amber-soft);
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+    .clarity-gate.block {
+      background: var(--danger-soft);
+      border: 2px solid var(--danger);
+      color: #991b1b;
+    }
+    .clarity-confirm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.16);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .clarity-confirm input {
+      width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--danger);
     }
     .page-ok {
       position: absolute; bottom: 6px; right: 6px;
@@ -358,6 +422,8 @@
         <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none;" />
         <input type="file" id="galInput" accept="image/*" multiple style="display:none;" />
 
+        <div class="cam-tip">💡 قرّبي الكاميرا، خلي الورقة مفرودة ومستقيمة تحت النور، وثبّتي إيدك لحظة التصوير عشان الأصناف تتقري صح.</div>
+
         <div class="capture-grid">
           <button type="button" class="btn-cam" id="openCamBtn">📷 صوّري صفحة 1</button>
           <button type="button" class="btn-gal" id="openGalBtn">🖼️ من الاستوديو</button>
@@ -369,6 +435,14 @@
         <div class="hint-box" id="hintBox">
           <input type="text" id="vendorHint" class="hint-inp" placeholder="المخزن (اختياري)" />
           <input type="text" id="billHint" class="hint-inp" inputmode="numeric" placeholder="رقم الفاتورة" />
+        </div>
+
+        <div id="clarityGate" class="clarity-gate">
+          <div id="clarityGateText"></div>
+          <label class="clarity-confirm" id="clarityConfirmWrap">
+            <input type="checkbox" id="clarityConfirmChk" />
+            <span id="clarityConfirmLabel">متأكدة إن الكلام واضح ومفيش صورة أوضح — ابعتيها رغم التحذير</span>
+          </label>
         </div>
 
         <button type="button" class="btn-send" id="sendBtn" disabled>⚡ ابعت وعلّق الفاتورة</button>
@@ -390,7 +464,9 @@
     let WORKER_URL = DEFAULT_WORKER_URL;
     let SCANNER_KEY = "";
     let STAFF_NAME = localStorage.getItem("esraa_inv_staff") || "سلمى";
-    let PAGES = []; // [{ id, dataUrl, b64, kb, warn, ok }]
+    let PAGES = []; // [{ id, dataUrl, b64, kb, warn, level, score }]
+    let RETAKE_IDX = -1;
+    let CLARITY_ACK = false;
     let STITCH_AUDIT_ID = 0;
     let STITCH_LABEL = "";
     let ACTIVE_JOB_ID = "";
@@ -434,7 +510,7 @@
       renderPages();
     }
 
-    // Fast on-device image compression + Laplacian sharpness & brightness check
+    // Calibrated on-device multi-zone Laplacian sharpness, lighting, contrast & resolution analyzer
     function analyzeAndCompressImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -443,52 +519,98 @@
           const img = new Image();
           img.onerror = () => reject(new Error("صيغة الصورة غير مدعومة"));
           img.onload = () => {
-            // 1. Quality check on compact 320px canvas
+            // 1. Multi-zone quality check at 640px width (calibrated on real pharmacy invoices)
             let warn = "";
+            let level = "ok"; // "ok" | "warn" | "block"
+            let score = 0;
             try {
-              const sw = 320;
-              const sh = Math.max(120, Math.round((img.height / Math.max(1, img.width)) * sw));
+              const ow = img.width || 0;
+              const oh = img.height || 0;
+              const sw = 640;
+              const sh = Math.max(200, Math.round((oh / Math.max(1, ow)) * sw));
               const qc = document.createElement("canvas");
               qc.width = sw; qc.height = sh;
               const qctx = qc.getContext("2d");
               qctx.drawImage(img, 0, 0, sw, sh);
               const data = qctx.getImageData(0, 0, sw, sh).data;
               const gray = new Float32Array(sw * sh);
-              let sumLum = 0;
+              let sumLum = 0, sumLumSq = 0;
               for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
                 const g = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
                 gray[i] = g;
                 sumLum += g;
+                sumLumSq += g * g;
               }
               const avgLum = sumLum / gray.length;
-              // Laplacian edge variance
-              let lapSum = 0, lapSq = 0, cnt = 0;
-              for (let y = 1; y < sh - 1; y += 2) {
-                for (let x = 1; x < sw - 1; x += 2) {
-                  const idx = y * sw + x;
-                  const lap = -4 * gray[idx] + gray[idx - 1] + gray[idx + 1] + gray[idx - sw] + gray[idx + sw];
-                  lapSum += lap;
-                  lapSq += lap * lap;
-                  cnt++;
+              const lumStd = Math.sqrt(Math.max(0, sumLumSq / gray.length - avgLum * avgLum));
+
+              const lapVar = (x0, x1, y0, y1) => {
+                let ls = 0, ls2 = 0, cnt = 0;
+                const sx0 = Math.max(1, Math.floor(x0));
+                const sx1 = Math.min(sw - 1, Math.floor(x1));
+                const sy0 = Math.max(1, Math.floor(y0));
+                const sy1 = Math.min(sh - 1, Math.floor(y1));
+                for (let y = sy0; y < sy1; y += 2) {
+                  const row = y * sw;
+                  for (let x = sx0; x < sx1; x += 2) {
+                    const idx = row + x;
+                    const lap = -4 * gray[idx] + gray[idx - 1] + gray[idx + 1] + gray[idx - sw] + gray[idx + sw];
+                    ls += lap;
+                    ls2 += lap * lap;
+                    cnt++;
+                  }
                 }
+                const mean = ls / Math.max(1, cnt);
+                return ls2 / Math.max(1, cnt) - mean * mean;
+              };
+
+              const y0 = sh * 0.12, y1 = sh * 0.88;
+              const globalVar = lapVar(sw * 0.04, sw * 0.96, y0, y1);
+              const leftVar = lapVar(sw * 0.04, sw * 0.34, y0, y1);
+              const midVar = lapVar(sw * 0.34, sw * 0.66, y0, y1);
+              const rightVar = lapVar(sw * 0.66, sw * 0.96, y0, y1);
+              const minZone = Math.min(leftVar, midVar, rightVar);
+              const maxZone = Math.max(leftVar, midVar, rightVar);
+              score = Math.round(globalVar);
+
+              // Hard-level clarity gates (very blurry / very dark / tiny / washed out)
+              if (Math.max(ow, oh) < 900 || Math.min(ow, oh) < 600) {
+                level = "block";
+                warn = "📏 دقة الصورة صغيرة جداً — صوّري بالكاميرا مباشرة";
+              } else if (avgLum < 72) {
+                level = "block";
+                warn = "🌑 الصورة مظلمة جداً — شغّلي النور أو الفلاش";
+              } else if (globalVar < 160) {
+                level = "block";
+                warn = "🚫 مهزوزة جداً ومش هتتقرأ — ثبّتي إيدك وعيديها";
+              } else if (lumStd < 22) {
+                level = "block";
+                warn = "🌫️ باهتة جداً — قرّبي الكاميرا وخلي الكلام واضح";
               }
-              const mean = lapSum / Math.max(1, cnt);
-              const variance = lapSq / Math.max(1, cnt) - mean * mean;
-              if (avgLum < 62) {
-                warn = "🌑 مظلمة — زوّدي الإضاءة";
-              } else if (variance < 85) {
-                warn = "⚠️ مهزوزة — يفضّل إعادتها";
+              // Medium-level clarity gates (catches distant/soft dot-matrix shots & edge motion blur)
+              else if (avgLum < 90) {
+                level = "warn";
+                warn = "🌑 الإضاءة ضعيفة — يفضّل إعادتها تحت النور";
+              } else if (globalVar < 330) {
+                level = "warn";
+                warn = "⚠️ الكلام مش حاد كفاية — قرّبي الكاميرا وعيديها";
+              } else if (globalVar < 500 && maxZone >= 300 && minZone < 110) {
+                level = "warn";
+                warn = "⚠️ طرف الورقة مهزوز — افرديها وصوّريها مستقيمة";
+              } else if (lumStd < 28) {
+                level = "warn";
+                warn = "⚠️ تباين الورقة ضعيف — قرّبي الكاميرا شوية";
               }
             } catch (_) {}
 
-            // 2. High-clarity JPEG compression (<= 1600px & guaranteed <= 650KB for D1 safety)
-            let maxDim = 1600;
-            let qual = 0.80;
+            // 2. High-clarity JPEG compression (<= 1920px & guaranteed <= 780KB b64 for D1 safety)
+            let maxDim = 1920;
+            let qual = 0.86;
             const c = document.createElement("canvas");
             const ctx = c.getContext("2d");
             let dataUrl = "";
             let b64 = "";
-            for (let attempt = 0; attempt < 4; attempt++) {
+            for (let attempt = 0; attempt < 5; attempt++) {
               const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
               c.width = Math.max(1, Math.round(img.width * scale));
               c.height = Math.max(1, Math.round(img.height * scale));
@@ -498,11 +620,11 @@
               dataUrl = c.toDataURL("image/jpeg", qual);
               b64 = dataUrl.split(",")[1] || "";
               if (b64.length <= 780000) break;
-              maxDim = Math.round(maxDim * 0.82);
-              qual = Math.max(0.58, qual - 0.10);
+              maxDim = Math.round(maxDim * 0.84);
+              qual = Math.max(0.60, qual - 0.08);
             }
             const kb = Math.round((b64.length * 0.75) / 1024);
-            resolve({ id: Math.random().toString(36).slice(2, 9), dataUrl, b64, kb, warn });
+            resolve({ id: Math.random().toString(36).slice(2, 9), dataUrl, b64, kb, warn, level, score });
           };
           img.src = reader.result;
         };
@@ -511,7 +633,25 @@
     }
 
     async function handleFilesSelected(fileList) {
-      if (!fileList || !fileList.length) return;
+      if (!fileList || !fileList.length) { RETAKE_IDX = -1; return; }
+      const isRetake = RETAKE_IDX >= 0 && RETAKE_IDX < PAGES.length;
+      if (isRetake) {
+        const idx = RETAKE_IDX;
+        RETAKE_IDX = -1;
+        showToast(`جاري فحص وضوح صفحة ${idx + 1}...`, "");
+        try {
+          const item = await analyzeAndCompressImage(fileList[0]);
+          PAGES[idx] = item;
+          CLARITY_ACK = false;
+          if (item.warn) showToast(`صفحة ${idx + 1}: ${item.warn}`, "err");
+          else showToast(`صفحة ${idx + 1} ممتازة وواضحة ✓`, "ok");
+        } catch (err) {
+          showToast(err.message || "تعذر قراءة الصورة", "err");
+        }
+        renderPages();
+        return;
+      }
+
       const avail = 8 - PAGES.length;
       if (avail <= 0) { showToast("الحد الأقصى 8 صفحات للفاتورة الواحدة", "err"); return; }
       const files = Array.from(fileList).slice(0, avail);
@@ -520,6 +660,7 @@
         try {
           const item = await analyzeAndCompressImage(f);
           PAGES.push(item);
+          CLARITY_ACK = false;
           if (item.warn) showToast(`صفحة ${PAGES.length}: ${item.warn}`, "err");
         } catch (err) {
           showToast(err.message || "تعذر قراءة الصورة", "err");
@@ -528,8 +669,16 @@
       renderPages();
     }
 
+    function retakePage(idx) {
+      if (IS_BUSY || idx < 0 || idx >= PAGES.length) return;
+      RETAKE_IDX = idx;
+      $("camInput").value = "";
+      $("camInput").click();
+    }
+
     function removePage(idx) {
       PAGES.splice(idx, 1);
+      CLARITY_ACK = false;
       renderPages();
     }
 
@@ -538,21 +687,53 @@
       $("pagesTitle").textContent = `📄 صفحات الفاتورة (${n})`;
       $("clearPagesBtn").style.display = n > 0 ? "inline-block" : "none";
       $("openCamBtn").textContent = n === 0 ? "📷 صوّري صفحة 1" : `📷 + صوّري صفحة ${n + 1}`;
+
+      const blockPages = PAGES.map((p, i) => ({ p, idx: i + 1 })).filter((x) => x.p.level === "block");
+      const warnPages = PAGES.map((p, i) => ({ p, idx: i + 1 })).filter((x) => x.p.level === "warn");
+      const hasIssues = blockPages.length > 0 || warnPages.length > 0;
+      if (!hasIssues) CLARITY_ACK = false;
+
+      const gate = $("clarityGate");
+      const chk = $("clarityConfirmChk");
+      if (hasIssues && n > 0) {
+        const isHard = blockPages.length > 0;
+        gate.className = "clarity-gate show " + (isHard ? "block" : "warn");
+        const badNums = (isHard ? blockPages : warnPages).map((x) => `صفحة ${x.idx}`).join("، ");
+        $("clarityGateText").innerHTML = isHard
+          ? `🚫 <b>${badNums} مش واضحة أو مظلمة جداً!</b><br>اضغطي <b>🔄 إعادة</b> على الصورة وصوّريها أقرب تحت النور عشان الأصناف ما تتقراش غلط.`
+          : `⚠️ <b>تنبيه وضوح على ${badNums}:</b> الكلام ممكن يكون مهزوز أو بعيد.<br>يفضّل تضغطي <b>🔄 إعادة</b> وتقرّبي الكاميرا شوية قبل الإرسال.`;
+        $("clarityConfirmLabel").textContent = isHard
+          ? "الورقة نفسها مطبوعة باهتة ومفيش أوضح من كده — ابعتيها على مسؤوليتي"
+          : "متأكدة إن أسماء الأصناف واضحة — ابعتيها رغم التحذير";
+        chk.checked = CLARITY_ACK;
+      } else {
+        gate.className = "clarity-gate";
+        chk.checked = false;
+      }
+
+      const blockedByClarity = hasIssues && !CLARITY_ACK;
       const btn = $("sendBtn");
-      btn.disabled = IS_BUSY || n === 0;
+      btn.disabled = IS_BUSY || n === 0 || blockedByClarity;
       if (!IS_BUSY) {
-        btn.textContent = STITCH_AUDIT_ID > 0
-          ? `🔗 أضيفي ${n > 1 ? n + " صفحات" : "الصفحة"} لنفس الفاتورة`
-          : (n === 0 ? "⚡ ابعت وعلّق الفاتورة" : `⚡ ابعت وعلّق (${n} ${n === 1 ? "صفحة" : "صفحات"})`);
+        if (blockedByClarity) {
+          btn.textContent = blockPages.length > 0
+            ? "🚫 عيدي تصوير الصفحة المهزوزة أولاً"
+            : "⚠️ راجعي الوضوح أو أكّدي للإرسال";
+        } else {
+          btn.textContent = STITCH_AUDIT_ID > 0
+            ? `🔗 أضيفي ${n > 1 ? n + " صفحات" : "الصفحة"} لنفس الفاتورة`
+            : (n === 0 ? "⚡ ابعت وعلّق الفاتورة" : `⚡ ابعت وعلّق (${n} ${n === 1 ? "صفحة" : "صفحات"})`);
+        }
       }
 
       $("pagesGrid").innerHTML = PAGES.map((p, i) => `
-        <div class="page-tile">
+        <div class="page-tile ${p.level === "block" ? "tile-block" : (p.level === "warn" ? "tile-warn" : "")}">
           <img src="${p.dataUrl}" alt="صفحة ${i + 1}" />
           <span class="page-badge">صفحة ${i + 1}</span>
-          <button type="button" class="page-del" onclick="removePage(${i})">✕</button>
+          <button type="button" class="page-del" onclick="removePage(${i})" title="حذف">✕</button>
+          ${p.warn ? `<button type="button" class="page-retake" onclick="retakePage(${i})">🔄 إعادة</button>` : ""}
           ${p.warn
-            ? `<div class="page-warn">${escHtml(p.warn)}</div>`
+            ? `<div class="page-warn ${p.level === "block" ? "block" : ""}">${escHtml(p.warn)}</div>`
             : `<span class="page-ok">✓ واضحة</span><span class="page-size">${p.kb}KB</span>`
           }
         </div>
@@ -643,6 +824,8 @@
 
     function startNewInvoice() {
       PAGES = [];
+      RETAKE_IDX = -1;
+      CLARITY_ACK = false;
       setStitchMode(0, "");
       $("vendorHint").value = "";
       $("billHint").value = "";
@@ -655,6 +838,8 @@
 
     function attachMissingPages(auditId, label) {
       PAGES = [];
+      RETAKE_IDX = -1;
+      CLARITY_ACK = false;
       setStitchMode(auditId, label);
       renderPages();
       showToast("صوّري باقي الصفحات وهتتدمج أوتوماتيك 🔗", "ok");
@@ -689,6 +874,8 @@
               IS_BUSY = false;
               if (data.job.status === "done") {
                 PAGES = [];
+                RETAKE_IDX = -1;
+                CLARITY_ACK = false;
                 setStitchMode(0, "");
               }
               renderPages();
@@ -703,6 +890,11 @@
 
     async function submitInvoice(forceHang = false) {
       if (IS_BUSY || !PAGES.length) return;
+      const hasClarityIssues = PAGES.some((p) => p.level === "block" || p.level === "warn");
+      if (hasClarityIssues && !CLARITY_ACK) {
+        showToast("راجعي وضوح الصورة أو أكّدي خانة التحذير أولاً", "err");
+        return;
+      }
       IS_BUSY = true;
       const sendBtn = $("sendBtn");
       sendBtn.disabled = true;
@@ -851,11 +1043,12 @@
 
     // Events
     document.querySelectorAll(".staff-btn").forEach((b) => b.addEventListener("click", () => setStaff(b.dataset.name)));
-    $("openCamBtn").addEventListener("click", () => { $("camInput").value = ""; $("camInput").click(); });
-    $("openGalBtn").addEventListener("click", () => { $("galInput").value = ""; $("galInput").click(); });
+    $("openCamBtn").addEventListener("click", () => { RETAKE_IDX = -1; $("camInput").value = ""; $("camInput").click(); });
+    $("openGalBtn").addEventListener("click", () => { RETAKE_IDX = -1; $("galInput").value = ""; $("galInput").click(); });
     $("camInput").addEventListener("change", (e) => handleFilesSelected(e.target.files));
     $("galInput").addEventListener("change", (e) => handleFilesSelected(e.target.files));
-    $("clearPagesBtn").addEventListener("click", () => { PAGES = []; renderPages(); });
+    $("clearPagesBtn").addEventListener("click", () => { PAGES = []; RETAKE_IDX = -1; CLARITY_ACK = false; renderPages(); });
+    $("clarityConfirmChk").addEventListener("change", (e) => { CLARITY_ACK = Boolean(e.target.checked); renderPages(); });
     $("hintToggle").addEventListener("click", () => $("hintBox").classList.toggle("open"));
     $("cancelStitchBtn").addEventListener("click", () => setStitchMode(0, ""));
     $("sendBtn").addEventListener("click", () => submitInvoice(false));
