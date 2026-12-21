@@ -1207,7 +1207,8 @@
       document.getElementById("creditVendorsList").innerHTML = creditList.length
         ? creditList.map((v) => {
             const cycleBadge = v.cycle && v.cycle.cycle_day
-              ? `<span class="badge blue">🗓️ تقفيل يوم ${v.cycle.cycle_day}${v.cycle.days_left != null ? ` (باقي ${v.cycle.days_left} يوم)` : ""}</span>`
+              ? `<span class="badge blue">🗓️ ${esc(v.cycle.label || `تقفيل يوم ${v.cycle.close_day || v.cycle.cycle_day}`)}${v.cycle.cycle_net != null ? ` (${fmtMoney(v.cycle.cycle_net)} ج)` : ""}${v.cycle.days_left != null ? ` • باقي ${v.cycle.days_left} يوم` : ""}</span>`
+                + (v.cycle.prev_cnt > 0 ? `<span class="badge amber" style="margin-right:4px">🧾 ${esc(v.cycle.prev_label)}: ${fmtMoney(v.cycle.prev_net)} ج</span>` : "")
               : "";
             return `
               <div class="vendor-card ${v.due > 5000 ? "due-high" : ""}">
