@@ -1216,7 +1216,17 @@
         const cloudCounts = (data.draft && data.draft.counts) || {};
         const cloudExtras = Array.isArray(data.draft?.extras) ? data.draft.extras : [];
         const local = loadLocal();
-        const cloudUpdatedMs = data.updated_at ? Date.parse(String(data.updated_at).replace(" ", "T") + "+02:00") : 0;
+        const cloudUpdatedMs = (() => {
+          if (data.updated_ts && Number.isFinite(Number(data.updated_ts))) {
+            const rawTs = Number(data.updated_ts);
+            return rawTs < 1e12 ? rawTs * 1000 : rawTs;
+          }
+          if (!data.updated_at) return 0;
+          const isoRaw = String(data.updated_at).trim().replace(" ", "T");
+          // Respect explicit timezone offset if present; otherwise parse as local device time (Africa/Cairo DST-safe!)
+          const parsed = Date.parse(isoRaw);
+          return Number.isFinite(parsed) ? parsed : 0;
+        })();
         const localNewer = Boolean(local && local.counts && (!cloudUpdatedMs || Number(local.savedAt || 0) > cloudUpdatedMs));
         if (localNewer) {
           const filteredLocal = {};
