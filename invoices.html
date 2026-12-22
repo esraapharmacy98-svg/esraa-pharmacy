@@ -797,7 +797,7 @@
         const aid = Number(r.audit_id || 0);
         const lbl = `${r.vendor_name || "فاتورة"} #${r.bill_number || aid}`;
         if (aid > 0) {
-          actionsHtml = `<button type="button" class="st-btn danger" onclick="attachMissingPages(${aid}, '${escHtml(lbl).replace(/'/g, "\\'")}')">📷 صوّري باقي الصفحات</button>`;
+          actionsHtml = `<button type="button" class="st-btn danger" data-attach-aid="${aid}" data-attach-lbl="${escHtml(lbl)}">📷 صوّري باقي الصفحات</button>`;
         }
         actionsHtml += `<button type="button" class="st-btn ghost" onclick="forceHangLast(${aid})">علّقيها رغم كده</button>`;
       } else if (st === "duplicate") {
@@ -981,7 +981,7 @@
           const sub = `${j.staff_name || "موظفة"} • ${String(j.created_at || "").slice(11, 16)} • ${j.page_count} ص` + (r.temp_purchase_id ? ` • تعليق #${r.temp_purchase_id}` : "");
           const aid = Number(r.audit_id || 0);
           const addBtn = (j.status === "needs_pages" && aid > 0)
-            ? `<button type="button" class="hist-add-btn" onclick="attachMissingPages(${aid}, '${escHtml(title).replace(/'/g, "\\'")}')">+ صفحة</button>`
+            ? `<button type="button" class="hist-add-btn" data-attach-aid="${aid}" data-attach-lbl="${escHtml(title)}">+ صفحة</button>`
             : "";
           return `
             <div class="hist-item">
@@ -1014,9 +1014,22 @@
       if (urlKey.length >= 16) {
         SCANNER_KEY = urlKey;
         try { localStorage.setItem("esraa_inv_scanner_key", urlKey); } catch (_) {}
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+        } catch (_) {}
       } else {
         try { SCANNER_KEY = localStorage.getItem("esraa_inv_scanner_key") || ""; } catch (_) {}
       }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("[data-attach-aid]") : null;
+        if (!btn) return;
+        const aid = Number(btn.dataset.attachAid || 0);
+        const lbl = btn.dataset.attachLbl || "";
+        if (aid > 0) attachMissingPages(aid, lbl);
+      });
 
       if (!SCANNER_KEY || SCANNER_KEY.length < 16) {
         $("authErr").style.display = "block";
